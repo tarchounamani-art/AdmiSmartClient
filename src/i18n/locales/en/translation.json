@@ -1,0 +1,45 @@
+{
+  "login": {
+     "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "button": "Log in",
+    "loading": "Logging in...",
+    "failed": "Login failed",
+    "success": "Login successful! Redirecting..." ,
+     "or": "or"
+  },
+  "sso": {
+  "loginWithGoogle": "Log in with Google",
+  "loginWithMicrosoft": "Log in with Microsoft"
+},
+  "otp": {
+  "login_with_email": "Log in with an OTP code sent to your email",
+  "send": "Send OTP code",
+  "enter": "Enter OTP code",
+  "resend": "Resend OTP code",
+  "sent": "OTP code has been sent to your email.",
+  "verify": "Verify OTP code",
+  "invalid": "Invalid or expired OTP code.",
+  "success": "Successfully logged in with OTP!"
+},
+
+  "register": {
+    "title": "Create an account",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "password.show" : "Show",
+    "password.hide" : "Hide",
+    "phone": "Phone (optional)",
+    "redirect_button_to_login": "Already have an account? Log in"
+  },
+
+  "validation": {
+    "email_required": "Please enter your email",
+    "valid_email_required": "Please enter a valid email",
+    "password_required": "Please enter your password",
+    "password_length_required": "Password must be at least 6 characters",
+    "first_name_required": "Please enter your first name",
+    "last_name_required": "Please enter your last name"
+  }
+}
