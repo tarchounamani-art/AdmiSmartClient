@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const LanguageSwitcher: React.FC = () => {
+const Switcher: React.FC = () => {
   const { i18n } = useTranslation();
 
   return (
@@ -24,4 +24,4 @@ const LanguageSwitcher: React.FC = () => {
   );
 };
 
-export default LanguageSwitcher;
+export default Switcher;

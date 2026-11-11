@@ -3,8 +3,8 @@ import { useState, useEffect } from "react";
 import { authService } from "../services/authService";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "../components/LanguageSwitcher";
+import { useTranslation } from "react-i18next"
+import Switcher from "../components/LanguageSwitcher";
 
 type LoginData = {
   email: string;
@@ -58,6 +58,7 @@ export default function Login() {
       return;
     }
 
+
     if (token) {
       // Store token
       localStorage.setItem("token", token);
@@ -71,6 +72,7 @@ export default function Login() {
         // ✅ Use manual decode instead of jwt-decode library
         const decoded = parseJwt(token);
         const roleName = decoded.role;
+
 
         toast.success(t("login.success"));
 
@@ -106,10 +108,15 @@ export default function Login() {
 
       const roleName = res.user.role?.name ?? res.user.role;
 
+
       await delay;
 
       if (roleName === "ADMIN") navigate("/admin");
-      else if (roleName === "CANDIDAT") navigate("/candidat");
+      else if (roleName === "CANDIDAT") {
+        console.log("rolename ", roleName);
+
+        navigate("/candidat");
+      }
 
       reset();
 
@@ -180,7 +187,7 @@ export default function Login() {
   /* ---------------- UI ---------------- */
   return (
     <div className="container py-5">
-      <LanguageSwitcher />
+      <Switcher />
 
       <div className="row justify-content-center">
         <div className="col-12 col-md-10 col-lg-8 col-xl-6">

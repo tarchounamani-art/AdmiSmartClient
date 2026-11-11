@@ -8,8 +8,9 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom"; // for redirect after registration
 import { authService } from "../services/authService";
 import { toast } from "react-toastify";
-import LanguageSwitcher from "../components/LanguageSwitcher";
+
 import { useTranslation } from "react-i18next";
+import Switcher from "../components/LanguageSwitcher";
 
 
 type RegisterData = {
@@ -64,7 +65,7 @@ export default function RegisterForm() {
 
     return (
         <div className="container py-5">
-            <LanguageSwitcher />
+            <Switcher />
             <div className="row justify-content-center">
                 <div className="col-md-7 col-lg-6">
                     <div className="card shadow-sm">

@@ -50,7 +50,7 @@
     "network": "Erreur réseau. Veuillez réessayer.",
     "server": "Erreur du serveur. Veuillez réessayer plus tard."
   },
-  "language": {
+  "": {
     "select": "Sélectionnez la langue"
   }
 }

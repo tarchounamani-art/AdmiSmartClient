@@ -21,6 +21,7 @@ function App() {
       <Routes>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Login />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         {/* Admin routes */}
         <Route element={<PrivateRoute allowedRoles={["ADMIN"]} />}>
