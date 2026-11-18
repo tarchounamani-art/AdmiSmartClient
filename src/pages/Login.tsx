@@ -1,17 +1,9 @@
-import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { authService } from "../services/authService";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useTranslation } from "react-i18next"
-import Switcher from "../components/LanguageSwitcher";
+import { useTranslation } from "react-i18next";
+import AuthCard from "./AuthCard";
 
-type LoginData = {
-  email: string;
-  password: string;
-};
-
-// ✅ Add JWT payload type
 type JwtPayload = {
   userId: number;
   role: string;
@@ -21,7 +13,6 @@ type JwtPayload = {
 
 
 
-// ✅ Simple manual JWT decode function — no library needed
 function parseJwt(token: string): JwtPayload {
   const base64Payload = token.split(".")[1];
   const payload = atob(base64Payload);
@@ -31,24 +22,10 @@ function parseJwt(token: string): JwtPayload {
 export default function Login() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-
   const [consent, setConsent] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(true);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting, errors }
-  } = useForm<LoginData>();
-
-  const buttonText = isSubmitting ? t("login.loading") : t("login.button");
-
-
-  /* ---------------- ✅ Handle Google OAuth Redirect ---------------- */
   useEffect(() => {
-    // ✅ Use window.location.search directly
-    const search = window.location.search;
-    console.log("Search string:", search);
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
     const error = params.get("error");
@@ -60,16 +37,10 @@ export default function Login() {
 
 
     if (token) {
-      // Store token
       localStorage.setItem("token", token);
-
-      // Remove token from URL
-      // window.history.replaceState({}, "", "/login");
       window.history.replaceState({}, "", window.location.pathname);
 
-      // Decode token to get role
       try {
-        // ✅ Use manual decode instead of jwt-decode library
         const decoded = parseJwt(token);
         const roleName = decoded.role;
 
@@ -86,131 +57,43 @@ export default function Login() {
     }
   }, []);
 
-  /* ---------------- OTP STATE ---------------- */
 
-  const [otpEmail, setOtpEmail] = useState("");
-  const [otpCode, setOtpCode] = useState("");
-  const [otpStep, setOtpStep] = useState(1);
-
-  /* ---------------- PASSWORD LOGIN ---------------- */
-
-  const loginFun = async (data: LoginData) => {
-    try {
-      const delay = new Promise((resolve) => setTimeout(resolve, 500));
-
-      const res = await authService.login(data);
-
-      if (!res.user) {
-        throw new Error(t("login.failed"));
-      }
-
-      toast.success(t("login.success"));
-
-      const roleName = res.user.role?.name ?? res.user.role;
-
-
-      await delay;
-
-      if (roleName === "ADMIN") navigate("/admin");
-      else if (roleName === "CANDIDAT") {
-        console.log("rolename ", roleName);
-
-        navigate("/candidat");
-      }
-
-      reset();
-
-    } catch (error: any) {
-      toast.error(error.message || t("login.failed"));
-    }
-  };
-
-  /* ---------------- OTP FUNCTIONS ---------------- */
-
-  const sendOtp = async () => {
-    try {
-      if (!consent) {
-        toast.error("You must accept terms and privacy policy");
-        return;
-      }
-      await authService.requestOtp({ email: otpEmail });
-
-      toast.success(t("otp.sent"));
-      setOtpStep(2);
-
-    } catch (error: any) {
-      toast.error(error.message);
-    }
-  };
-
-  const verifyOtp = async () => {
-    try {
-      const res = await authService.verifyOtp({
-        email: otpEmail,
-        otp: otpCode
-      });
-
-      toast.success(t("otp.success"));
-
-      const roleName = res.data.user?.role?.name ?? res.data.user?.role;
-      console.log("User role after OTP login: ", roleName);
-
-      if (roleName === "ADMIN") navigate("/admin");
-      else if (roleName === "CANDIDAT") navigate("/candidat");
-
-      reset();
-
-    } catch (error: any) {
-      toast.error(t("otp.invalid"));
-    }
-
-  };
-
-  /* ---------------- SSO ---------------- */
-
-  const loginWithGoogle = () => {
-    if (!consent) {
-      toast.error("You must accept terms and privacy policy");
-      return;
-    }
-    window.location.href = "http://localhost:3000/AdmiSmart/auth/sso/google";
-  };
-
-  const loginWithMicrosoft = () => {
-    if (!consent) {
-      toast.error("You must accept terms and privacy policy");
-      return;
-    }
-    window.location.href = "http://localhost:3000/AdmiSmart/auth/sso/microsoft";
-  };
-
-  /* ---------------- UI ---------------- */
   return (
-    <div className="container py-5">
-      <Switcher />
+    <div className="bg-[#f0f0f0] w-full h-screen py-8 flex items-center justify-center ">
+      <AuthCard
+        isRegistering={isRegistering}
+        onToggleAuthMode={() => setIsRegistering((previous) => !previous)}
+        consent={consent}
+        onConsentChange={setConsent}
+      />
 
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-10 col-lg-8 col-xl-6">
+    </div>
+  );
+}
 
-          <div className="card shadow-sm">
-            <div className="card-body">
+{/* <div className="">
+            <section className="">
 
-              <h1 className="h4 mb-3 text-center">
+              <h1 className="h1 text-black">
                 {t("login.title")}
               </h1>
 
-              {/* PASSWORD LOGIN */}
+             
 
               <form onSubmit={handleSubmit(loginFun)}>
 
-                <div className="mb-3">
-                  <label className="form-label">
+                <div>
+                  <label className="label text-zinc-700" htmlFor="login-email">
                     {t("login.email")}
                   </label>
 
                   <input
+                    id="login-email"
                     type="email"
-                    className="form-control"
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "login-email-error" : undefined}
+                    className="body rounded-md border border-zinc-300 bg-zinc-50 text-black outline-none transition placeholder:text-zinc-400 focus:border-red focus:bg-white focus:ring-2 focus:ring-red/20"
                     {...register("email", {
                       required: t("validation.email_required"),
                       pattern: {
@@ -221,20 +104,24 @@ export default function Login() {
                   />
 
                   {errors.email && (
-                    <div className="text-danger mt-1">
+                    <div id="login-email-error" className="caption text-red">
                       {errors.email.message}
                     </div>
                   )}
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label">
+                <div>
+                  <label className="label text-zinc-700" htmlFor="login-password">
                     {t("login.password")}
                   </label>
 
                   <input
+                    id="login-password"
                     type="password"
-                    className="form-control"
+                    autoComplete="current-password"
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? "login-password-error" : undefined}
+                    className="body rounded-md border border-zinc-300 bg-zinc-50 text-black outline-none transition placeholder:text-zinc-400 focus:border-red focus:bg-white focus:ring-2 focus:ring-red/20"
                     {...register("password", {
                       required: t("validation.password_required"),
                       minLength: {
@@ -245,7 +132,7 @@ export default function Login() {
                   />
 
                   {errors.password && (
-                    <div className="text-danger mt-1">
+                    <div id="login-password-error" className="caption text-red">
                       {errors.password.message}
                     </div>
                   )}
@@ -253,121 +140,131 @@ export default function Login() {
 
                 <button
                   type="submit"
-                  className="btn btn-primary w-100"
+                  className="cta rounded-md bg-red text-white transition hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isSubmitting}
                 >
                   {isSubmitting && (
-                    <span className="spinner-border spinner-border-sm me-2"></span>
+                    <span className="animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
                   )}
                   {buttonText}
                 </button>
 
               </form>
 
-              <div className="mt-3 text-center">
-                <Link to="/register">{t("register.title")}</Link>
+              <div className="text-center">
+                <Link className="navigation text-red underline-offset-4 hover:underline" to="/register">{t("register.title")}</Link>
               </div>
 
-              {/* DIVIDER */}
+            </section>
 
-              <hr className="my-4" />
+            <section className="border-t border-zinc-200 bg-zinc-50/60 md:border-l md:border-t-0">
+             
+              <hr className="border-zinc-200" />
 
-              <p className="text-center text-muted">
+              <p className="caption text-center uppercase text-zinc-500">
                 {t("login.or")}
               </p>
 
-              {/* OTP LOGIN */}
+              
 
-              <h6 className="text-center mb-3">
+              <h6 className="h3 text-black">
                 {t("otp.login_with_email")}
               </h6>
 
               {otpStep === 1 && (
-                <div className="mb-3">
+                <div>
+                  <label className="label text-zinc-700" htmlFor="otp-email">
+                    {t("login.email")}
+                  </label>
+                  <div>
 
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder={t("login.email")}
-                    value={otpEmail}
-                    onChange={(e) => setOtpEmail(e.target.value)}
-                  />
+                    <input
+                      id="otp-email"
+                      type="email"
+                      autoComplete="email"
+                      className="body rounded-md border border-zinc-300 bg-white text-black outline-none transition placeholder:text-zinc-400 focus:border-red focus:ring-2 focus:ring-red/20"
+                      value={otpEmail}
+                      onChange={(e) => setOtpEmail(e.target.value)}
+                    />
 
-                  <button
-                    className="btn btn-secondary w-100 mt-2"
-                    onClick={sendOtp}
-                  >
-                    {t("otp.send")}
-                  </button>
-
+                    <button
+                      type="button"
+                      className="cta rounded-md border border-red text-red transition hover:bg-red/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red"
+                      onClick={sendOtp}
+                    >
+                      {t("otp.send")}
+                    </button>
+                  </div>
                 </div>
               )}
 
               {otpStep === 2 && (
-                <div className="mb-3">
+                <div>
+                  <label className="label text-zinc-700" htmlFor="otp-code">
+                    {t("otp.enter")}
+                  </label>
+                  <div>
 
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder={t("otp.enter")}
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value)}
-                  />
+                    <input
+                      id="otp-code"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      className="body rounded-md border border-zinc-300 bg-white text-black outline-none transition placeholder:text-zinc-400 focus:border-red focus:ring-2 focus:ring-red/20"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                    />
 
-                  <button
-                    className="btn btn-success w-100 mt-2"
-                    onClick={verifyOtp}
-                  >
-                    {t("otp.verify")}
-                  </button>
+                    <button
+                      type="button"
+                      className="cta rounded-md bg-red text-white transition hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red"
+                      onClick={verifyOtp}
+                    >
+                      {t("otp.verify")}
+                    </button>
 
-                  <button
-                    className="btn btn-link w-100"
-                    onClick={sendOtp}
-                  >
-                    {t("otp.resend")}
-                  </button>
-
+                    <button
+                      type="button"
+                      className="navigation text-zinc-600 transition hover:bg-zinc-100 hover:text-black"
+                      onClick={sendOtp}
+                    >
+                      {t("otp.resend")}
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* SSO LOGIN */}
-
-              <hr className="my-4" />
+            
+              <hr className="border-zinc-200" />
 
               <button
-                className="btn btn-outline-dark w-100 mb-2"
+                type="button"
+                className="navigation rounded-md border border-zinc-300 text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red"
                 onClick={loginWithGoogle}
               >
                 {t("sso.loginWithGoogle")}
               </button>
 
               <button
-                className="btn btn-outline-primary w-100"
+                type="button"
+                className="navigation rounded-md border border-zinc-300 text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red"
                 onClick={loginWithMicrosoft}
               >
                 {t("sso.loginWithMicrosoft")}
               </button>
-              <div className="form-check mb-3">
+              <div className="border-t border-zinc-100">
                 <input
                   type="checkbox"
-                  className="form-check-input"
+                  className="accent-red"
                   id="consent"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="consent">
+                <label className="caption text-zinc-600" htmlFor="consent">
                   I agree to the{" "}
-                  <Link to="/terms">Terms of Service</Link> and{" "}
-                  <Link to="/privacy">Privacy Policy</Link>
+                  <Link className="text-red underline-offset-2 hover:underline" to="/terms">Terms of Service</Link> and{" "}
+                  <Link className="text-red underline-offset-2 hover:underline" to="/privacy">Privacy Policy</Link>
                 </label>
               </div>
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-    </div>
-  );
-}
+            </section>
+          </div> */}

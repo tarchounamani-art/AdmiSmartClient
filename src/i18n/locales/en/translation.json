@@ -1,4 +1,23 @@
 {
+  "home": {
+    "navigation": "Main navigation",
+    "login": "Log in",
+    "register": "Create account",
+    "eyebrow": "ADMISSIONS, MADE CLEAR",
+    "title": "A clearer view of every candidate.",
+    "description": "Build assessments, organize candidate sessions, and review results in one place.",
+    "getStarted": "Create your account",
+    "signIn": "Log in",
+    "workflowLabel": "ASSESSMENT WORKFLOW",
+    "workflowTag": "03 steps",
+    "stepOne": "Set evaluation criteria",
+    "stepOneDetail": "Define the dimensions and criteria for your program.",
+    "stepTwo": "Assess candidates",
+    "stepTwoDetail": "Organize tests and candidate sessions in one flow.",
+    "stepThree": "Review results",
+    "stepThreeDetail": "Use a consistent rubric to evaluate responses.",
+    "workflowFooter": "A structured path from criteria to candidate results."
+  },
   "login": {
      "title": "Log in",
     "email": "Email",

@@ -28,9 +28,6 @@ export default function RegisterForm() {
     const { t, i18n } = useTranslation();
 
 
-
-
-
     // Use react-hook-form and get isSubmitting and errors
     const { register, handleSubmit, reset, watch, setValue, formState: { isSubmitting, errors } } = useForm<RegisterData>(
         {
@@ -64,46 +61,46 @@ export default function RegisterForm() {
 
 
     return (
-        <div className="container py-5">
+        <div className="">
             <Switcher />
-            <div className="row justify-content-center">
-                <div className="col-md-7 col-lg-6">
-                    <div className="card shadow-sm">
-                        <div className="card-body">
-                            <h1 className="h4 mb-3 text-center">{t("register.title")}</h1>
+            <div className="">
+                <div className="">
+                    <div className="">
+                        <div className="">
+                            <h1 className="">{t("register.title")}</h1>
 
 
 
                             <form onSubmit={handleSubmit(registerFun)}>
-                                <div className="mb-3">
-                                    <label htmlFor="first_name" className="form-label">{t("register.first_name")}</label>
-                                    <input id="first_name" type="text" className="form-control"
+                                <div className="">
+                                    <label htmlFor="first_name" className="">{t("register.first_name")}</label>
+                                    <input id="first_name" type="text" className=""
                                         {...register("first_name", {
                                             required: t("validation.first_name_required")
                                         })} />
                                     {errors.first_name && (
-                                        <div className="text-danger">
+                                        <div className="">
                                             {errors.first_name.message}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="mb-3">
-                                    <label htmlFor="last_name" className="form-label">{t("register.last_name")}</label>
-                                    <input id="last_name" type="text" className="form-control"
+                                <div className="">
+                                    <label htmlFor="last_name" className="">{t("register.last_name")}</label>
+                                    <input id="last_name" type="text" className=""
                                         {...register("last_name", {
                                             required: t("validation.last_name_required")
                                         })} />
                                     {errors.last_name && (
-                                        <div className="text-danger">
+                                        <div className="">
                                             {errors.last_name.message}
                                         </div>
                                     )}
                                 </div>
 
                                 <div className="mb-3">
-                                    <label htmlFor="email" className="form-label">{t("login.email")}</label>
-                                    <input id="email" type="email" className="form-control"
+                                    <label htmlFor="email" className="">{t("login.email")}</label>
+                                    <input id="email" type="email" className=""
                                         {...register("email", {
                                             required: t("validation.email_required"),
                                             pattern: {
@@ -112,19 +109,19 @@ export default function RegisterForm() {
                                             }
                                         })} />
                                     {errors.email && (
-                                        <div className="text-danger">
+                                        <div className="">
                                             {errors.email.message}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="mb-3">
-                                    <label htmlFor="password" className="form-label">{t("login.password")}</label>
-                                    <div className="input-group">
+                                <div className="">
+                                    <label htmlFor="password" className="">{t("login.password")}</label>
+                                    <div className="">
                                         <input
                                             id="password"
                                             type={watch("showPassword") ? "text" : "password"}
-                                            className="form-control"
+                                            className=""
                                             {...register("password", {
                                                 required: t("validation.password_required"),
                                                 minLength: {
@@ -135,36 +132,36 @@ export default function RegisterForm() {
                                         />
                                         <button
                                             type="button"
-                                            className="btn btn-outline-secondary"
+                                            className=""
                                             onClick={() => setValue("showPassword", !watch("showPassword"))}
                                         >
                                             {passwordButtonText}
                                         </button>
                                     </div>
                                     {errors.password && (
-                                        <div className="text-danger mt-1">
+                                        <div className="">
                                             {errors.password.message}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="mb-3">
-                                    <label htmlFor="phone" className="form-label">{t("register.phone")}</label>
-                                    <input id="phone" type="tel" className="form-control"
+                                <div className="">
+                                    <label htmlFor="phone" className="">{t("register.phone")}</label>
+                                    <input id="phone" type="tel" className=""
                                         {...register("phone")} />
                                 </div>
 
                                 <button
                                     type="submit"
-                                    className="btn btn-primary w-100"
+                                    className=""
                                     disabled={isSubmitting}
                                 >
-                                    {isSubmitting && <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>}
+                                    {isSubmitting && <span className="" role="status" aria-hidden="true"></span>}
                                     {buttonText}
                                 </button>
                             </form>
 
-                            <div className="mt-3 text-center">
+                            <div className="">
                                 <Link to="/login">{t("register.redirect_button_to_login")}</Link>
                             </div>
                         </div>

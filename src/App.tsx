@@ -1,35 +1,41 @@
 //import React from "react";
 import { Routes, Route } from "react-router-dom";
-import Register from "./pages/Register";
 import Login from "./pages/Login";
+import Main, { LandingPage } from "./pages/client/main";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Admin_Dashboard from "./pages/dashboard/admin/Admin_Dashboard";
-import Candidat_Dashboard from "./pages/dashboard/candidat/Candidat_Dashboard";
 import "./i18n/i18n";  // Import the i18n configuration
 import PrivateRoute from "./components/PrivateRoute";
 import Unauthorized from "./pages/Unauthorized";
 import Terms from "./pages/terms";
 import Privacy from "./pages/Privacy";
+import ConfigLangTest from "./pages/dashboard/admin/ConfigLangTest";
+import Dashboard from "./pages/dashboard/Dashboard";
+import { AdminLanding } from "./pages/dashboard/admin/AdminLanding";
+import CreateConfig from "./pages/dashboard/admin/CreateConfig";
 
 
 function App() {
   return (
     <>
-
-
       <Routes>
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Main />}>
+          <Route index element={<LandingPage />} />
+          <Route path="login" element={<Login />} />
+        </Route>
         <Route path="/unauthorized" element={<Unauthorized />} />
         {/* Admin routes */}
-        <Route element={<PrivateRoute allowedRoles={["ADMIN"]} />}>
-          <Route path="/admin" element={<Admin_Dashboard />} />
+        <Route path="/admin" element={<PrivateRoute allowedRoles={["ADMIN"]} />}>
+          <Route element={<Dashboard role="ADMIN" />}>
+            <Route index element={<AdminLanding />} />
+            <Route path="configs/lang" element={<ConfigLangTest />} />
+            <Route path="configs/lang/add" element={<CreateConfig />} />
+            {/* <Route path="configs/main" element={<ConfigMainTest />} /> */}
+          </Route>
         </Route>
         {/* Candidat routes */}
         <Route element={<PrivateRoute allowedRoles={["CANDIDAT"]} />}>
-          <Route path="/candidat" element={<Candidat_Dashboard />} />
+          <Route path="/candidat" element={<Dashboard role="CANDIDAT" />} />
         </Route>
 
         <Route path="/terms" element={<Terms />} />

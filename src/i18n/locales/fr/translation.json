@@ -1,4 +1,23 @@
 {
+  "home": {
+    "navigation": "Navigation principale",
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "eyebrow": "DES ADMISSIONS PLUS CLAIRES",
+    "title": "Une vision plus claire de chaque candidat.",
+    "description": "Créez des évaluations, organisez les sessions des candidats et consultez les résultats au même endroit.",
+    "getStarted": "Créer votre compte",
+    "signIn": "Se connecter",
+    "workflowLabel": "PARCOURS D'ÉVALUATION",
+    "workflowTag": "3 étapes",
+    "stepOne": "Définir les critères",
+    "stepOneDetail": "Définissez les dimensions et critères de votre programme.",
+    "stepTwo": "Évaluer les candidats",
+    "stepTwoDetail": "Organisez les tests et les sessions des candidats.",
+    "stepThree": "Consulter les résultats",
+    "stepThreeDetail": "Évaluez les réponses à l'aide d'un barème cohérent.",
+    "workflowFooter": "Un parcours structuré, des critères aux résultats."
+  },
   "login": {
     "title": "se connecter",
     "email": "Email",

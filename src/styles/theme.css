@@ -1,0 +1,14 @@
+
+
+@theme {
+    --color-red: #C90C0F;
+    --color-black: #1D1D1B;
+    --color-white: #FFFFFF;
+    --color-grey: #BDBCBC;
+
+    --font-heading: 'Manrope', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    --radius-lg : 2rem;
+    
+}

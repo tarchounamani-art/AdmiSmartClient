@@ -5,17 +5,17 @@ const Switcher: React.FC = () => {
   const { i18n } = useTranslation();
 
   return (
-    <div className="d-flex justify-content-end gap-2 mb-3">
+    <div className="">
       <button
         type="button"
-        className="btn btn-sm btn-outline-primary"
+        className=""
         onClick={() => i18n.changeLanguage("en")}
       >
         English
       </button>
       <button
         type="button"
-        className="btn btn-sm btn-outline-primary"
+        className=""
         onClick={() => i18n.changeLanguage("fr")}
       >
         Français
