@@ -49,7 +49,7 @@ class AuthService {
 
     async logout() {
         try {
-            const res = await axios.post(`${this.API_URL}/logout`, null, {
+            const res = await axios.post(`${this.API_URL}/logout`, {}, {
                 headers: { "Content-Type": "application/json" },
                 withCredentials: true, // important to include cookies in CORS
             });

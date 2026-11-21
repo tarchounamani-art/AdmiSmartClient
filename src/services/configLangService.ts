@@ -1,14 +1,14 @@
 import axios from "axios";
 import { API_BASE_URL } from "../common/utils";
-import type { Config, ConfigLanguage } from "../entities/Config";
+import type { Config, ConfigLanguage, CreateConfigPayload } from "../entities/Config";
 
 
 
 
-class ConfigService {
+class ConfigLangService {
 	private API_URL = `${API_BASE_URL}/test_config`;
 
-	async createConfig(payload: any): Promise<Config> {
+	async createConfig(payload: CreateConfigPayload): Promise<Config> {
 		try {
 			const response = await axios.post<{ config: Config }>(
 				this.API_URL,
@@ -72,4 +72,4 @@ class ConfigService {
 	}
 }
 
-export const configService = new ConfigService();
+export const configService = new ConfigLangService();

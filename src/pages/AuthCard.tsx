@@ -1,4 +1,4 @@
-import Button from "../components/ui/Button";
+import { Button } from "../components/reusable/ui/Button";
 import { SignupForm } from "../components/forms/SignupForm";
 import SigninForm from "../components/forms/SigninForm";
 

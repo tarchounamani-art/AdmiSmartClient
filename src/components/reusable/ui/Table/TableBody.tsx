@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import Button from "../Button"
+import { Icon } from "@iconify/react"
+import { Button } from "../Button"
 import type { BaseRow, TableBodyProps, TableCellProps, TableRowProps } from "./utils"
 
 export default function TableBody<T extends BaseRow>({ columns, rows }: TableBodyProps<T>) {
@@ -20,20 +21,26 @@ export function TableRow<T extends BaseRow>({
 }: TableRowProps<T>) {
 
     return (
-        <tr>
+        <tr className="border-b border-border last:border-0 transition-colors hover:bg-gray-50">
             {columns.map((column) => {
                 if (column.type === "actions") {
                     return (
                         <TableCell key={column.key} value={(
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 {column.actions.filter((action) => action.isVisible?.(rowData) ?? true).map((action) => (
                                     <Button
                                         key={action.key}
-                                        label={action.label}
-                                        icon={action.icon}
-                                        variant={action.variant}
+                                        variant={action.variant ?? "outline"}
+                                        size="sm"
+                                        aria-label={action.label}
                                         onClick={(event) => action.onClick(rowData, event)}
-                                    />
+                                        className={action.className ?? ""}
+                                    >
+                                        {action.icon && (
+                                            <Icon icon={action.icon} aria-hidden="true" />
+                                        )}
+                                        <span>{action.label}</span>
+                                    </Button>
                                 ))}
                             </div>
                         )} />
@@ -56,7 +63,7 @@ export function TableRow<T extends BaseRow>({
 
 export function TableCell({ value }: TableCellProps) {
     return (
-        <td className="px-6 py-4 text-caption text-lg border border-gray-700" >
+        <td className="border-b border-border px-4 py-3 text-sm text-foreground last:border-0 sm:px-5">
             {value ?? ""}
         </td>
     )

@@ -4,8 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { authService } from "../../services/authService";
-import { FormField } from "../ui/FormField";
-import Button from "../ui/Button";
+import { FormField } from "../reusable/ui/Form/FormField";
+import { Button } from "../reusable/ui/Button";
 
 type RegisterData = {
   first_name: string;

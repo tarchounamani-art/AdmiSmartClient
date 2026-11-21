@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { NavLink, useLocation } from "react-router-dom";
-import type { SidebarMenuItem } from "../../libs/dashboardMenus";
+import type { SidebarMenuItem } from "../../lib/dashboardMenus";
 
 interface SidebarItemProps {
     item: SidebarMenuItem;
@@ -24,7 +24,7 @@ export default function SidebarItem({
         );
     }) ?? false;
 
-    const itemClasses = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94F45] focus-visible:ring-offset-2 focus-visible:ring-offset-[#24312E]";
+    const itemClasses = "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
     if (!hasChildren) {
         if (!item.path) return null;
@@ -37,8 +37,8 @@ export default function SidebarItem({
                     onClick={onNavigate}
                     className={({ isActive }) => `${itemClasses} ${
                         isActive
-                            ? "bg-[#D94F45] text-white"
-                            : "text-[#F4F4EF] hover:bg-white/10"
+                            ? "bg-white text-black shadow-sm"
+                            : "text-white/75 hover:bg-white/10 hover:text-white"
                     }`}
                 >
                     <Icon icon={item.icon} className="size-5 shrink-0" aria-hidden="true" />
@@ -57,8 +57,8 @@ export default function SidebarItem({
                 onClick={() => onToggle(item.id)}
                 className={`${itemClasses} justify-between ${
                     isActiveGroup
-                        ? "bg-white/10 text-[#D94F45]"
-                        : "text-[#F4F4EF] hover:bg-white/10"
+                        ? "border-l-2 border-red bg-white/10 text-white"
+                        : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
             >
                 <span className="flex min-w-0 items-center gap-3">
@@ -92,10 +92,10 @@ export default function SidebarItem({
                                     flex min-h-10 items-center gap-2 rounded-md px-3 py-2
                                     text-sm transition-colors duration-150
                                     focus-visible:outline-none focus-visible:ring-2
-                                    focus-visible:ring-[#D94F45]
+                                    focus-visible:ring-red
                                     ${isActive
-                                        ? "bg-[#D94F45]/15 font-medium text-[#F4F4EF]"
-                                        : "text-[#F4F4EF]/65 hover:bg-white/10 hover:text-[#F4F4EF]"
+                                                        ? "border-l-2 border-red bg-white/10 font-medium text-white"
+                                                        : "text-white/65 hover:bg-white/10 hover:text-white"
                                     }
                                 `}
                             >

@@ -2,7 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
+import { useContext } from "react";
 import AuthCard from "./AuthCard";
+import { AuthContext, normalizeAuthUser } from "../context/AuthContext";
+import { dashboardPathForRole } from "../lib/dashboardMenus";
 
 type JwtPayload = {
   userId: number;
@@ -22,6 +25,7 @@ function parseJwt(token: string): JwtPayload {
 export default function Login() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { setUser } = useContext(AuthContext);
   const [consent, setConsent] = useState(false);
   const [isRegistering, setIsRegistering] = useState(true);
 
@@ -42,20 +46,18 @@ export default function Login() {
 
       try {
         const decoded = parseJwt(token);
-        const roleName = decoded.role;
-
+          const user = normalizeAuthUser(decoded);
+          if (!user) throw new Error("Missing user role");
 
         toast.success(t("login.success"));
-
-        if (roleName === "ADMIN") navigate("/admin");
-        else if (roleName === "CANDIDAT") navigate("/candidat");
-
+          setUser(user);
+          navigate(dashboardPathForRole(user.role) ?? "/unauthorized", { replace: true });
 
       } catch (e) {
         toast.error(t("login.failed"));
       }
     }
-  }, []);
+  }, [navigate, setUser, t]);
 
 
   return (

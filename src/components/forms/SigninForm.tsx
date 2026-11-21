@@ -5,11 +5,13 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { authService } from "../../services/authService";
-import { FormField } from "../ui/FormField";
-import Button from "../ui/Button";
+import { AuthContext, normalizeAuthUser } from "../../context/AuthContext";
+import { dashboardPathForRole } from "../../lib/dashboardMenus";
+
+import { Button } from "../reusable/ui/Button";
 import googleIcon from "../../assets/icons/google.png";
 import microsoftIcon from "../../assets/icons/bi_microsoft.png";
-import { AuthContext } from "../../context/AuthContext";
+import { FormField } from "../reusable/ui/Form/FormField";
 
 type LoginData = {
   email: string;
@@ -24,7 +26,8 @@ type SigninFormProps = {
 export default function SigninForm({ consent, onConsentChange }: SigninFormProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
- 
+  const { setUser } = useContext(AuthContext);
+
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpStep, setOtpStep] = useState(1);
@@ -35,19 +38,15 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
     formState: { isSubmitting, errors },
   } = useForm<LoginData>();
 
-  const navigateByRole = (role: string | { name: string } | undefined) => {
-    const roleName = typeof role === "string" ? role : role?.name;
-    if (roleName === "ADMIN") navigate("/admin");
-    else if (roleName === "CANDIDAT") navigate("/candidat");
-  };
-
   const login = async (data: LoginData) => {
     try {
       const response = await authService.login(data);
-      if (!response.user) throw new Error(t("login.failed"));
-      
+      const user = normalizeAuthUser(response.user);
+      if (!user) throw new Error(t("login.failed"));
+
+      setUser(user);
       toast.success(t("login.success"));
-      navigateByRole(response.user.role);
+      navigate(dashboardPathForRole(user.role) ?? "/unauthorized", { replace: true });
       reset();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("login.failed"));
@@ -72,8 +71,12 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
   const verifyOtp = async () => {
     try {
       const response = await authService.verifyOtp({ email: otpEmail, otp: otpCode });
+      const user = normalizeAuthUser(response.data.user);
+      if (!user) throw new Error(t("login.failed"));
+
+      setUser(user);
       toast.success(t("otp.success"));
-      navigateByRole(response.data.user?.role);
+      navigate(dashboardPathForRole(user.role) ?? "/unauthorized", { replace: true });
       reset();
     } catch {
       toast.error(t("otp.invalid"));

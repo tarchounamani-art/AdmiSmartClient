@@ -25,7 +25,7 @@ type RegisterData = {
 export default function RegisterForm() {
     const navigate = useNavigate();
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
 
 
     // Use react-hook-form and get isSubmitting and errors

@@ -1,5 +1,5 @@
 //import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Main, { LandingPage } from "./pages/client/main";
 import { ToastContainer } from "react-toastify";
@@ -9,10 +9,13 @@ import PrivateRoute from "./components/PrivateRoute";
 import Unauthorized from "./pages/Unauthorized";
 import Terms from "./pages/terms";
 import Privacy from "./pages/Privacy";
-import ConfigLangTest from "./pages/dashboard/admin/ConfigLangTest";
+import ConfigLangTest from "./pages/dashboard/admin/configs/ConfigLangTest";
+import ConfigMainTest from "./pages/dashboard/admin/configs/ConfigMainTest";
 import Dashboard from "./pages/dashboard/Dashboard";
 import { AdminLanding } from "./pages/dashboard/admin/AdminLanding";
-import CreateConfig from "./pages/dashboard/admin/CreateConfig";
+import CreateConfig from "./pages/dashboard/admin/configs/CreateLangConfig";
+import CreateMainConfig from "./pages/dashboard/admin/configs/CreateMainConfig";
+import ProfilePage from "./pages/dashboard/candidat/Profile/ProfilePage";
 
 
 function App() {
@@ -30,12 +33,16 @@ function App() {
             <Route index element={<AdminLanding />} />
             <Route path="configs/lang" element={<ConfigLangTest />} />
             <Route path="configs/lang/add" element={<CreateConfig />} />
-            {/* <Route path="configs/main" element={<ConfigMainTest />} /> */}
+            <Route path="configs/main" element={<ConfigMainTest />} />
+            <Route path="configs/main/add" element={<CreateMainConfig />} />
           </Route>
         </Route>
         {/* Candidat routes */}
-        <Route element={<PrivateRoute allowedRoles={["CANDIDAT"]} />}>
-          <Route path="/candidat" element={<Dashboard role="CANDIDAT" />} />
+        <Route path="/candidat" element={<PrivateRoute allowedRoles={["CANDIDAT"]} />}>
+          <Route element={<Dashboard role="CANDIDAT" />}>
+            <Route index element={<Navigate to="profile" replace />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
         </Route>
 
         <Route path="/terms" element={<Terms />} />

@@ -1,5 +1,6 @@
 import type { MouseEvent, MouseEventHandler, ReactNode } from "react";
-import type { ButtonVariant } from "../Button";
+import type { buttonVariants } from "../Button";
+import type { VariantProps } from "class-variance-authority";
 
 export type CellValue = string | number | boolean | null;
 
@@ -7,11 +8,28 @@ export interface BaseRow {
     id: number;
 }
 
+export interface TableFilterOption {
+    label: string;
+    value: string;
+}
+
+export interface SelectTableFilter {
+    type: "select";
+    key: string;
+    label: string;
+    value: string;
+    options: readonly TableFilterOption[];
+    onChange: (value: string) => void;
+}
+
+export type TableFilter = SelectTableFilter;
+
 export interface TableTooltipProps {
     search?: {
         label: string;
         onChange: (value: string) => void;
     },
+    filters?: TableFilter[];
     primaryAction?:
     | {
         type: "button";
@@ -34,8 +52,8 @@ export interface TableContentProps<T extends BaseRow> {
 
 
 export interface TableDataProps<T extends BaseRow> {
-    tooltip?: TableTooltipProps;
     content: TableContentProps<T>;
+    tooltip?: TableTooltipProps;
 }
 
 
@@ -60,7 +78,8 @@ export interface RowAction<T extends BaseRow> {
     key: string;
     label: string;
     icon?: string;
-    variant?: ButtonVariant;
+    variant?: VariantProps<typeof buttonVariants>["variant"];
+    className?:string;
     isVisible?: (row: T) => boolean;
     onClick: (row: T, event: MouseEvent<HTMLButtonElement>) => void;
 }
