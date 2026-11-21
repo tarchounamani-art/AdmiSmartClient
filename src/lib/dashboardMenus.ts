@@ -46,4 +46,16 @@ export const candidatNavigation: SidebarMenuItem[] = [
         icon: "solar:user-circle-linear",
         path: "/candidat/profile",
     },
+    {
+        id: "languageTestHistory",
+        label: "Language tests",
+        icon: "solar:document-text-linear",
+        path: "/candidat/lang-test",
+    },
+    {
+        id: "beginLanguageTest",
+        label: "Start a test",
+        icon: "solar:play-circle-linear",
+        path: "/candidat/begin-lang-test",
+    },
 ];

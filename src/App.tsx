@@ -16,6 +16,9 @@ import { AdminLanding } from "./pages/dashboard/admin/AdminLanding";
 import CreateConfig from "./pages/dashboard/admin/configs/CreateLangConfig";
 import CreateMainConfig from "./pages/dashboard/admin/configs/CreateMainConfig";
 import ProfilePage from "./pages/dashboard/candidat/Profile/ProfilePage";
+import LangTest from "./pages/dashboard/candidat/langTest/LangTest";
+import BeginLangtest from "./pages/dashboard/candidat/langTest/BeginLangtest";
+import TakeLangTest from "./pages/dashboard/candidat/langTest/TakeLangTest";
 
 
 function App() {
@@ -42,6 +45,9 @@ function App() {
           <Route element={<Dashboard role="CANDIDAT" />}>
             <Route index element={<Navigate to="profile" replace />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="lang-test" element={<LangTest />} />
+            <Route path="begin-lang-test" element={<BeginLangtest />} />
+            <Route path="lang-test-session/:sessionId" element={<TakeLangTest />} />
           </Route>
         </Route>
 
