@@ -28,6 +28,7 @@ export const adminNavigation: SidebarMenuItem[] = [
         children: [
             { id: "langTest", label: "Language Test", path: "/admin/configs/lang" },
             { id: "mainTest", label: "Main Test", path: "/admin/configs/main" },
+                { id: "programs", label: "Programs", path: "/admin/configs/programs" },
     ],
     },
 
@@ -47,15 +48,12 @@ export const candidatNavigation: SidebarMenuItem[] = [
         path: "/candidat/profile",
     },
     {
-        id: "languageTestHistory",
-        label: "Language tests",
-        icon: "solar:document-text-linear",
-        path: "/candidat/lang-test",
-    },
-    {
-        id: "beginLanguageTest",
-        label: "Start a test",
-        icon: "solar:play-circle-linear",
-        path: "/candidat/begin-lang-test",
+        id: "histories",
+        label: "Histories",
+        icon: "solar:folder-with-files-linear",
+        children: [
+            { id: "languageTestHistory", label: "Language tests", path: "/candidat/lang-test", icon: "solar:document-text-linear" },
+            { id: "mainTestHistory", label: "Main assessment", path: "/candidat/main-test-history", icon: "solar:videocamera-record-linear" },
+        ],
     },
 ];

@@ -13,7 +13,7 @@ import { toast } from "react-toastify";
 type StatusFilter = "all" | "active" | "inactive";
 type QuestionTypeFilter = "all" | MainQuestionType;
 
-const questionTypes: MainQuestionType[] = ["QCM", "QROC", "WRITING"];
+const questionTypes: MainQuestionType[] = ["QCM", "QROC", "WRITING", "MEDIA"];
 
 export default function ConfigMainTest() {
   const [textSearch, setTextSearch] = useState("");
@@ -38,9 +38,10 @@ export default function ConfigMainTest() {
     try {
       await configMainService.setConfigMainActive(config.id, true);
       setConfigs((currentConfigs) => currentConfigs.map((currentConfig) =>
-        currentConfig.id === config.id
-          ? { ...currentConfig, isActive: true }
-          : currentConfig,
+        ({
+          ...currentConfig,
+          isActive: currentConfig.id === config.id,
+        }),
       ));
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to update main config status.");
@@ -48,6 +49,12 @@ export default function ConfigMainTest() {
   };
 
   const tableColumns: ColumnProp<ConfigMain>[] = [
+    {
+      key: "scope",
+      label: "Scope",
+      accessorKey: "language",
+      render: (config) => `${config.language ?? "-"} · ${config.program?.name ?? "No program"}`,
+    },
     {
       key: "description",
       label: "Description",
@@ -63,6 +70,12 @@ export default function ConfigMainTest() {
           .map(([type, count]) => `${type}: ${count}`)
           .join(", ")
         : "-",
+    },
+    {
+      key: "recording",
+      label: "Recorded response",
+      accessorKey: "mediaType",
+      render: (config) => `${config.mediaType} · ${config.minDurationSeconds}-${config.maxDurationSeconds}s`,
     },
     {
       key: "duration",
@@ -101,6 +114,8 @@ export default function ConfigMainTest() {
   const filteredConfigs = configs.filter((config) => {
     const searchableText = [
       config.description ?? "",
+      config.language ?? "",
+      config.program?.name ?? "",
       config.questionsPrompt ?? "",
       JSON.stringify(config.questionsPerType ?? {}),
       String(config.duration),
@@ -135,7 +150,7 @@ export default function ConfigMainTest() {
       options: [
         { label: "All types", value: "all" },
         ...questionTypes.map((type) => ({
-          label: type === "WRITING" ? "Writing" : type,
+          label: type === "WRITING" ? "Writing" : type === "MEDIA" ? "Recorded response" : type,
           value: type,
         })),
       ],

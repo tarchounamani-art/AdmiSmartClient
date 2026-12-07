@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { CandidateTestSession } from "@/entities/Session";
+import type { CandidateTestSession, SessionStatus } from "@/entities/Session";
 import { testSessionService } from "@/services/testSessionService";
 
 function formatDate(value: string) {
@@ -21,11 +21,19 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-function SessionStatus({ completed }: { completed: boolean }) {
+function SessionStatusBadge({ status }: { status: SessionStatus }) {
+  const styles: Record<SessionStatus, { label: string; badge: string; dot: string }> = {
+    IN_PROGRESS: { label: "In progress", badge: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+    COMPLETED: { label: "Completed", badge: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-600" },
+    ABANDONED: { label: "Abandoned", badge: "bg-gray-100 text-gray-700", dot: "bg-gray-500" },
+    EXPIRED: { label: "Expired", badge: "bg-red-50 text-red-800", dot: "bg-red-600" },
+  };
+  const style = styles[status];
+
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${completed ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>
-      <span className={`size-1.5 rounded-full ${completed ? "bg-emerald-600" : "bg-amber-500"}`} />
-      {completed ? "Completed" : "In progress"}
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${style.badge}`}>
+      <span className={`size-1.5 rounded-full ${style.dot}`} />
+      {style.label}
     </span>
   );
 }
@@ -59,6 +67,9 @@ export default function LangTest() {
   const recentSessions = sessions
     .filter((session) => session.testCategory === "CECRL")
     .slice(0, 4);
+  const hasActiveSession = recentSessions.some(
+    (session) => session.status === "IN_PROGRESS" && !session.completed,
+  );
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -83,13 +94,13 @@ export default function LangTest() {
               Choose English or French and we’ll prepare a CEFR assessment for you.
             </p>
           </div>
-          <Link
+          {!hasActiveSession && <Link
             to="/candidat/begin-lang-test"
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-red-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 sm:w-auto"
           >
             Start a test
             <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          </Link>}
         </div>
       </section>
 
@@ -130,7 +141,7 @@ export default function LangTest() {
                       </p>
                     </div>
                   </div>
-                  <SessionStatus completed={session.completed} />
+                  <SessionStatusBadge status={session.status} />
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-4 sm:grid-cols-3">
                   <div>
@@ -150,7 +161,7 @@ export default function LangTest() {
                     <time dateTime={session.createdAt}>{formatDate(session.createdAt)}</time>
                   </div>
                 </CardContent>
-                {!session.completed && (
+                {session.status === "IN_PROGRESS" && !session.completed && (
                   <CardFooter className="justify-end border-gray-100 bg-white">
                     <Link
                       to={`/candidat/lang-test-session/${session.id}`}

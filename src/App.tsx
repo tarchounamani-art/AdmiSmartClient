@@ -15,10 +15,15 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import { AdminLanding } from "./pages/dashboard/admin/AdminLanding";
 import CreateConfig from "./pages/dashboard/admin/configs/CreateLangConfig";
 import CreateMainConfig from "./pages/dashboard/admin/configs/CreateMainConfig";
+import ProgramManager from "./pages/dashboard/admin/configs/ProgramManager";
 import ProfilePage from "./pages/dashboard/candidat/Profile/ProfilePage";
 import LangTest from "./pages/dashboard/candidat/langTest/LangTest";
 import BeginLangtest from "./pages/dashboard/candidat/langTest/BeginLangtest";
 import TakeLangTest from "./pages/dashboard/candidat/langTest/TakeLangTest";
+import MainTestDeviceCheck from "./pages/dashboard/candidat/mainTest/MainTestDeviceCheck";
+import BeginMainTest from "./pages/dashboard/candidat/mainTest/BeginMainTest";
+import MainTestSession from "./pages/dashboard/candidat/mainTest/MainTestSession";
+import MainTestHistory from "./pages/dashboard/candidat/mainTest/MainTestHistory";
 
 
 function App() {
@@ -38,6 +43,7 @@ function App() {
             <Route path="configs/lang/add" element={<CreateConfig />} />
             <Route path="configs/main" element={<ConfigMainTest />} />
             <Route path="configs/main/add" element={<CreateMainConfig />} />
+            <Route path="configs/programs" element={<ProgramManager />} />
           </Route>
         </Route>
         {/* Candidat routes */}
@@ -48,6 +54,12 @@ function App() {
             <Route path="lang-test" element={<LangTest />} />
             <Route path="begin-lang-test" element={<BeginLangtest />} />
             <Route path="lang-test-session/:sessionId" element={<TakeLangTest />} />
+            <Route path="main-test/device-check" element={<MainTestDeviceCheck />} />
+            <Route path="main-test/device-check/:sessionId" element={<MainTestDeviceCheck />} />
+            <Route path="begin-main-test" element={<BeginMainTest />} />
+            <Route path="main-test-session/:sessionId" element={<MainTestSession />} />
+            <Route path="main-test-history" element={<MainTestHistory />} />
+            <Route path="main-test-history/:sessionId" element={<MainTestHistory />} />
           </Route>
         </Route>
 

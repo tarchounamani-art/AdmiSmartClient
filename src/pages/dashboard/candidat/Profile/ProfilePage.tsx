@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import {
   CalendarDays,
   CheckCircle2,
@@ -10,7 +11,10 @@ import {
   Sparkles,
   UserRound,
   ClipboardList,
+  LoaderCircle,
 } from "lucide-react";
+import type { CandidateProfile } from "@/entities/Session";
+import { testSessionService } from "@/services/testSessionService";
 import {
   Card,
   CardContent,
@@ -18,90 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-type CandidateProfile = {
-  userId: number;
-  user: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string | null;
-  };
-  educationLevel: string | null;
-  CECRL_EN_LEVEL: string | null;
-  CECRL_EN_SCORE: number | null;
-  CECRL_FR_LEVEL: string | null;
-  CECRL_FR_SCORE: number | null;
-  AI_SCORE: number | null;
-  JURY_SCORE: number | null;
-  FINAL_SCORE: number | null;
-  CECRL_EN_COMPLETED: boolean;
-  CECRL_FR_COMPLETED: boolean;
-  MAIN_TEST_COMPLETED: boolean;
-  CREATED_AT: string;
-  UPDATED_AT: string;
-  sessions: {
-    id: number;
-    testCategory: "CECRL" | "MAIN_TEST";
-    language: "EN" | "FR" | "AR" | null;
-    completed: boolean;
-    score: number | null;
-    level: string | null;
-    createdAt: string;
-  }[];
-};
-
-const mockCandidate: CandidateProfile = {
-  userId: 24018,
-  user: {
-    firstName: "Nadia",
-    lastName: "Kallel",
-    email: "nadia.kallel@example.com",
-    phone: "+216 24 555 018",
-  },
-  educationLevel: "Master's degree",
-  CECRL_EN_LEVEL: "B2",
-  CECRL_EN_SCORE: 78,
-  CECRL_FR_LEVEL: "C1",
-  CECRL_FR_SCORE: 88,
-  AI_SCORE: 81,
-  JURY_SCORE: 85,
-  FINAL_SCORE: 83,
-  CECRL_EN_COMPLETED: true,
-  CECRL_FR_COMPLETED: true,
-  MAIN_TEST_COMPLETED: true,
-  CREATED_AT: "2025-09-12T09:30:00.000Z",
-  UPDATED_AT: "2026-11-18T14:20:00.000Z",
-  sessions: [
-    {
-      id: 501,
-      testCategory: "MAIN_TEST",
-      language: null,
-      completed: true,
-      score: 83,
-      level: null,
-      createdAt: "2026-11-18T13:45:00.000Z",
-    },
-    {
-      id: 498,
-      testCategory: "CECRL",
-      language: "FR",
-      completed: true,
-      score: 88,
-      level: "C1",
-      createdAt: "2026-11-15T10:20:00.000Z",
-    },
-    {
-      id: 492,
-      testCategory: "CECRL",
-      language: "EN",
-      completed: true,
-      score: 78,
-      level: "B2",
-      createdAt: "2026-11-12T09:10:00.000Z",
-    },
-  ],
-};
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", {
@@ -198,8 +118,30 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 export default function ProfilePage() {
-  const fullName = `${mockCandidate.user.firstName} ${mockCandidate.user.lastName}`;
-  const initials = `${mockCandidate.user.firstName[0]}${mockCandidate.user.lastName[0]}`;
+  const [candidate, setCandidate] = useState<CandidateProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    testSessionService.getCandidateProfile()
+      .then((profile) => { if (active) setCandidate(profile); })
+      .catch((error: unknown) => {
+        if (active) setLoadError(error instanceof Error ? error.message : "Unable to load profile.");
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  if (isLoading) {
+    return <main className="mx-auto flex min-h-96 max-w-7xl items-center justify-center"><LoaderCircle aria-label="Loading profile" className="size-5 animate-spin text-gray-600" /></main>;
+  }
+  if (loadError || !candidate) {
+    return <main className="mx-auto w-full max-w-7xl px-4 py-8"><p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{loadError ?? "Profile unavailable."}</p></main>;
+  }
+
+  const fullName = `${candidate.user.firstName} ${candidate.user.lastName}`;
+  const initials = `${candidate.user.firstName[0] ?? ""}${candidate.user.lastName[0] ?? ""}`.toUpperCase();
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -214,7 +156,7 @@ export default function ProfilePage() {
           </p>
         </div>
         <p className="text-sm text-gray-500">
-          Updated {formatDate(mockCandidate.UPDATED_AT)}
+          Updated {formatDate(candidate.UPDATED_AT)}
         </p>
       </header>
 
@@ -232,12 +174,12 @@ export default function ProfilePage() {
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
                 <span className="inline-flex min-w-0 items-center gap-2">
                   <Mail aria-hidden="true" className="size-4 shrink-0 text-gray-400" />
-                  <span className="break-all">{mockCandidate.user.email}</span>
+                  <span className="break-all">{candidate.user.email}</span>
                 </span>
-                {mockCandidate.user.phone && (
+                {candidate.user.phone && (
                   <span className="inline-flex items-center gap-2">
                     <Phone aria-hidden="true" className="size-4 shrink-0 text-gray-400" />
-                    {mockCandidate.user.phone}
+                    {candidate.user.phone}
                   </span>
                 )}
               </div>
@@ -254,9 +196,9 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent>
             <dl className="grid gap-x-6 sm:grid-cols-2">
-              <Detail label="Candidate ID" value={`#${mockCandidate.userId}`} />
-              <Detail label="Education" value={mockCandidate.educationLevel ?? "Not provided"} />
-              <Detail label="Member since" value={formatDate(mockCandidate.CREATED_AT)} />
+              <Detail label="Candidate ID" value={`#${candidate.userId}`} />
+              <Detail label="Education" value={candidate.educationLevel ?? "Not provided"} />
+              <Detail label="Member since" value={formatDate(candidate.CREATED_AT)} />
             </dl>
           </CardContent>
         </Card>
@@ -273,17 +215,17 @@ export default function ProfilePage() {
           <ResultCard
             title="English"
             subtitle="CEFR assessment"
-            level={mockCandidate.CECRL_EN_LEVEL}
-            score={mockCandidate.CECRL_EN_SCORE}
-            completed={mockCandidate.CECRL_EN_COMPLETED}
+            level={candidate.CECRL_EN_LEVEL}
+            score={candidate.CECRL_EN_SCORE}
+            completed={candidate.CECRL_EN_COMPLETED}
             accent="bg-teal-600"
           />
           <ResultCard
             title="French"
             subtitle="CEFR assessment"
-            level={mockCandidate.CECRL_FR_LEVEL}
-            score={mockCandidate.CECRL_FR_SCORE}
-            completed={mockCandidate.CECRL_FR_COMPLETED}
+            level={candidate.CECRL_FR_LEVEL}
+            score={candidate.CECRL_FR_SCORE}
+            completed={candidate.CECRL_FR_COMPLETED}
             accent="bg-red-700"
           />
         </div>
@@ -302,15 +244,15 @@ export default function ProfilePage() {
               <div>
                 <p className="text-xs font-medium uppercase text-gray-500">Final score</p>
                 <p className="mt-1 font-heading text-4xl font-semibold tabular-nums text-gray-950">
-                  {mockCandidate.FINAL_SCORE ?? "--"}
+                  {candidate.FINAL_SCORE ?? "--"}
                   <span className="ml-1 text-base font-medium text-gray-500">/ 100</span>
                 </p>
               </div>
-              <CompletionStatus completed={mockCandidate.MAIN_TEST_COMPLETED} />
+              <CompletionStatus completed={candidate.MAIN_TEST_COMPLETED} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <ScoreBreakdown label="AI score" score={mockCandidate.AI_SCORE} color="bg-sky-600" />
-              <ScoreBreakdown label="Jury score" score={mockCandidate.JURY_SCORE} color="bg-amber-500" />
+              <ScoreBreakdown label="AI score" score={candidate.AI_SCORE} color="bg-sky-600" />
+              <ScoreBreakdown label="Jury score" score={candidate.JURY_SCORE} color="bg-amber-500" />
             </div>
           </CardContent>
         </Card>
@@ -325,7 +267,7 @@ export default function ProfilePage() {
         </div>
         <Card className="rounded-lg border border-gray-200 shadow-none">
           <div className="divide-y divide-gray-100">
-            {mockCandidate.sessions.map((session) => {
+            {candidate.sessions.map((session) => {
               const assessmentName = session.testCategory === "MAIN_TEST"
                 ? "Main assessment"
                 : `${session.language ?? "Language"} CEFR assessment`;
@@ -356,11 +298,11 @@ export default function ProfilePage() {
       <section aria-label="Profile timestamps" className="grid gap-3 border-t border-gray-200 pt-4 text-sm text-gray-500 sm:grid-cols-2">
         <p className="inline-flex items-center gap-2">
           <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-          Account created {formatDate(mockCandidate.CREATED_AT)}
+          Account created {formatDate(candidate.CREATED_AT)}
         </p>
         <p className="inline-flex items-center gap-2 sm:justify-end">
           <Clock3 aria-hidden="true" className="size-4 shrink-0" />
-          Profile updated {formatDate(mockCandidate.UPDATED_AT)}
+          Profile updated {formatDate(candidate.UPDATED_AT)}
         </p>
       </section>
     </main>

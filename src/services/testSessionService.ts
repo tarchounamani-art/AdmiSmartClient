@@ -7,10 +7,25 @@ import type {
   SubmitTestAnswer,
   SubmitTestResult,
   StartTestPayload,
+  MainTestSessionQuestionsResult,
+  ProgramSummary,
+  CandidateProfile,
 } from "../entities/Session";
 
 class TestSessionService {
   private readonly API_URL = `${API_BASE_URL}/test_CECRL`;
+
+  async getCandidateProfile(): Promise<CandidateProfile> {
+    try {
+      const response = await axios.get<CandidateProfile>(
+        `${API_BASE_URL}/users/profile`,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to fetch candidate profile"));
+    }
+  }
 
   async getTestsByCandidat(): Promise<CandidateTestSession[]> {
     try {
@@ -49,6 +64,140 @@ class TestSessionService {
       return response.data;
     } catch (error: unknown) {
       throw new Error(this.getErrorMessage(error, "Failed to fetch questions for this session"));
+    }
+  }
+
+  async getMainTestSessionQuestions(sessionId: number): Promise<MainTestSessionQuestionsResult> {
+    try {
+      const response = await axios.get<MainTestSessionQuestionsResult>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/questions`,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to fetch questions for this main assessment"));
+    }
+  }
+
+  async getPrograms(): Promise<ProgramSummary[]> {
+    try {
+      const response = await axios.get<ProgramSummary[]>(
+        `${API_BASE_URL}/programs/`,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to load programs"));
+    }
+  }
+
+  async getMainTestQuestionMedia(sessionId: number, sessionQuestionId: number, signal?: AbortSignal): Promise<Blob> {
+    try {
+      const response = await axios.get<Blob>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/questions/${sessionQuestionId}/media`,
+        { withCredentials: true, responseType: "blob", signal },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to load the recording"));
+    }
+  }
+
+  async retryMainTestTranscription(sessionId: number, sessionQuestionId: number): Promise<{
+    transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+  }> {
+    try {
+      const response = await axios.post<{
+        transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+      }>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/questions/${sessionQuestionId}/transcription/retry`,
+        {},
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to retry transcription"));
+    }
+  }
+
+  async uploadMainTestQuestionMedia(
+    sessionId: number,
+    sessionQuestionId: number,
+    recording: Blob,
+    mediaType: "AUDIO" | "VIDEO",
+    mediaDuration: number,
+  ): Promise<{ transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" }> {
+    const formData = new FormData();
+    formData.append("file", recording, "response.webm");
+    formData.append("mediaType", mediaType);
+    formData.append("mediaDuration", String(mediaDuration));
+
+    try {
+      const response = await axios.post<{ transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" }>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/questions/${sessionQuestionId}/media`,
+        formData,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to upload the recording"));
+    }
+  }
+
+  async getSessionStatus(sessionId: number): Promise<{
+    sessionId: number;
+    status: "IN_PROGRESS" | "COMPLETED" | "ABANDONED" | "EXPIRED";
+    completed: boolean;
+    startedAt: string | null;
+    expiresAt: string | null;
+  }> {
+    try {
+      const response = await axios.get(
+        `${this.API_URL}/sessions/${sessionId}/status`,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to fetch the assessment status"));
+    }
+  }
+
+  async saveSessionProgress(sessionId: number, answers: SubmitTestAnswer[]): Promise<{ sessionId: number; savedAnswers: number }> {
+    try {
+      const response = await axios.post(
+        `${this.API_URL}/sessions/${sessionId}/progress`,
+        { answers },
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to save assessment progress"));
+    }
+  }
+
+  async abandonSession(sessionId: number, answers: SubmitTestAnswer[] = []): Promise<{ sessionId: number; status: string }> {
+    try {
+      const response = await axios.post(
+        `${this.API_URL}/sessions/${sessionId}/abandon`,
+        { answers },
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to abandon the assessment"));
+    }
+  }
+
+  async completeMainTestSession(sessionId: number): Promise<{ sessionId: number; completed: boolean; status: string }> {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/submit`,
+        {},
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to submit the main assessment"));
     }
   }
 

@@ -1,6 +1,42 @@
 export type TestLanguage = "EN" | "FR" | "AR";
 export type TestCategory = "CECRL" | "MAIN_TEST";
+export type SessionStatus = "IN_PROGRESS" | "COMPLETED" | "ABANDONED" | "EXPIRED";
 export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export interface CandidateProfile {
+  userId: number;
+  user: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string | null;
+  };
+  educationLevel: string | null;
+  interest: string | null;
+  CECRL_EN_LEVEL: string | null;
+  CECRL_EN_SCORE: number | null;
+  CECRL_FR_LEVEL: string | null;
+  CECRL_FR_SCORE: number | null;
+  AI_SCORE: number | null;
+  JURY_SCORE: number | null;
+  FINAL_SCORE: number | null;
+  CECRL_EN_COMPLETED: boolean;
+  CECRL_FR_COMPLETED: boolean;
+  MAIN_TEST_COMPLETED: boolean;
+  CREATED_AT: string;
+  UPDATED_AT: string;
+  sessions: Array<{
+    id: number;
+    testCategory: TestCategory;
+    language: TestLanguage | null;
+    completed: boolean;
+    status: SessionStatus;
+    score: number | null;
+    level: CefrLevel | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+}
 
 export interface StartTestPayload {
   language: TestLanguage;
@@ -13,6 +49,7 @@ export interface SessionConfigSummary {
   version: number;
   description: string | null;
   language?: TestLanguage;
+  duration?: number;
 }
 
 export interface CandidateTestSession {
@@ -20,6 +57,9 @@ export interface CandidateTestSession {
   language: TestLanguage | null;
   testCategory: TestCategory;
   completed: boolean;
+  status: SessionStatus;
+  startedAt: string | null;
+  expiresAt: string | null;
   CECRL_Score: number | null;
   CECRL_LEVEL: CefrLevel | null;
   createdAt: string;
@@ -37,6 +77,8 @@ export interface SessionQuestionForTest {
   id: number;
   sessionId: number;
   order: number;
+  selectedOptionIds?: number[];
+  textAnswer?: string | null;
   question: {
     id: number;
     text: string;
@@ -49,9 +91,73 @@ export interface SessionQuestionForTest {
   };
 }
 
+export type MainTestRecordingMode = "AUDIO" | "VIDEO";
+
+export interface MainTestRecordingConfig {
+  mode: MainTestRecordingMode;
+  minDurationSeconds: number;
+  maxDurationSeconds: number;
+}
+
+/** Flat question shape returned by the MAIN_TEST session endpoint. */
+export interface MainTestMediaQuestion {
+  sessionQuestionId: number;
+  id: number;
+  order: number;
+  text: string;
+  language: TestLanguage;
+  instructions?: string | null;
+  questionType: "MEDIA";
+  recordingConfig: MainTestRecordingConfig;
+  hasRecording: boolean;
+  mediaType: MainTestRecordingMode | null;
+  mediaDuration: number | null;
+  transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | null;
+  transcription?: string | null;
+  transcriptionPrecision?: number | null;
+}
+
+export type MainTestQuestionType = "QCM" | "QROC" | "WRITING" | "MEDIA";
+
+export interface MainTestSessionQuestion extends Omit<MainTestMediaQuestion, "recordingConfig" | "questionType"> {
+  questionType: MainTestQuestionType;
+  questionCategory: TestCategory;
+  options: SessionQuestionOption[];
+  selectedOptionIds: number[];
+  textAnswer: string | null;
+  minLength: number | null;
+  maxLength: number | null;
+  recordingConfig?: MainTestRecordingConfig;
+}
+
+export interface MainTestSessionQuestionsResult {
+  sessionId: number;
+  testCategory: TestCategory;
+  language: TestLanguage | null;
+  completed: boolean;
+  status: SessionStatus;
+  startedAt: string | null;
+  expiresAt: string | null;
+  questions: MainTestSessionQuestion[];
+}
+
+export interface ProgramSummary {
+  id: number;
+  name: string;
+  description: string | null;
+}
+
+export interface ValidatedMediaRecording {
+  blob: Blob;
+  mode: MainTestRecordingMode;
+  mimeType: string;
+  durationMs: number;
+}
+
 export interface SubmitTestAnswer {
   questionId: number;
   selectedOptionsIds: number[];
+  textAnswer?: string | null;
 }
 
 export interface SubmitTestResult {

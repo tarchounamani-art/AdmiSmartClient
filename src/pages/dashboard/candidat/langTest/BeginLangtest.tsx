@@ -25,6 +25,19 @@ export default function BeginLangtest() {
 
     setIsSubmitting(true);
     try {
+      const sessions = await testSessionService.getTestsByCandidat();
+      const activeSession = sessions.find((item) =>
+        item.testCategory === "CECRL"
+        && item.language === language
+        && item.status === "IN_PROGRESS"
+        && !item.completed,
+      );
+      if (activeSession) {
+        toast.info("Continuing your active assessment.");
+        navigate(`/candidat/lang-test-session/${activeSession.id}`);
+        return;
+      }
+
       const session = await testSessionService.startTest({
         language,
         testCategory: "CECRL",
