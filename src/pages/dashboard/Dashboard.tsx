@@ -8,17 +8,17 @@ import espritLogo from "../../assets/images/logo.svg";
 import SidebarItem from "../../components/reusable/sidebarItem";
 import { Button } from "../../components/reusable/ui/Button";
 import { AuthContext } from "../../context/AuthContext";
-import { adminNavigation, candidatNavigation } from "../../lib/dashboardMenus";
+import { adminNavigation, candidatNavigation, juryNavigation } from "../../lib/dashboardMenus";
 
 interface DashboardProps {
-    role: "ADMIN" | "CANDIDAT";
+    role: "ADMIN" | "CANDIDAT" | "JURY";
 }
 
 export default function Dashboard({ role }: DashboardProps) {
     const location = useLocation();
     const navigate = useNavigate();
     const { logout } = useContext(AuthContext);
-    const menuItems = role === "ADMIN" ? adminNavigation : candidatNavigation;
+    const menuItems = role === "ADMIN" ? adminNavigation : role === "JURY" ? juryNavigation : candidatNavigation;
     const [openMenu, setOpenMenu] = useState<string | null>(null);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -93,7 +93,7 @@ export default function Dashboard({ role }: DashboardProps) {
             )}
 
             <aside
-                aria-label={role === "ADMIN" ? "Admin sidebar" : "Candidate sidebar"}
+                aria-label={role === "ADMIN" ? "Admin sidebar" : role === "JURY" ? "Jury sidebar" : "Candidate sidebar"}
                 className={`fixed inset-y-0 left-0 z-40 flex w-[min(260px,calc(100vw-1.5rem))] flex-col overflow-hidden border-r border-white/10 bg-black px-4 py-5 text-white shadow-xl transition-transform duration-200 ease-out md:w-65 md:shrink-0 md:translate-x-0 md:shadow-none ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
@@ -114,7 +114,7 @@ export default function Dashboard({ role }: DashboardProps) {
                     </button>
                 </div>
 
-                <nav aria-label={role === "ADMIN" ? "Admin navigation" : "Candidate navigation"} className="mt-8 border-t border-white/10 pt-5">
+                <nav aria-label={role === "ADMIN" ? "Admin navigation" : role === "JURY" ? "Jury navigation" : "Candidate navigation"} className="mt-8 border-t border-white/10 pt-5">
                     <ul className="flex flex-col gap-1.5">
                         {menuItems.map((item) => (
                             <SidebarItem
@@ -157,7 +157,7 @@ export default function Dashboard({ role }: DashboardProps) {
                         <Icon icon="solar:hamburger-menu-linear" className="size-5" aria-hidden="true" />
                     </button>
                     <h1 className="text-lg font-semibold">
-                        {role === "ADMIN" ? "Admin Dashboard" : "Candidate Dashboard"}
+                        {role === "ADMIN" ? "Admin Dashboard" : role === "JURY" ? "Jury Dashboard" : "Candidate Dashboard"}
                     </h1>
                 </header>
                 <div className="min-h-[calc(100vh-4rem)] bg-gray-50">

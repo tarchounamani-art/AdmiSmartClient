@@ -8,24 +8,23 @@ export default function Main() {
 
   return (
     <div className="min-h-screen bg-white text-black body">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link className="h3 text-black" to="/">
+      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-3 sm:px-6">
+          <Link className="h3 shrink-0 text-black" to="/">
             Admi<span className="text-red">Smart</span>
           </Link>
 
           
 
-          <div className="[&_button]:navigation [&_button]:rounded-md [&_button]:px-3 [&_button]:py-2 [&_button]:text-zinc-600 [&_button]:transition [&_button:hover]:bg-zinc-100 [&_button:hover]:text-black">
+          <div className="order-2 sm:order-none">
             <Switcher />
           </div>
 
-
-          <nav aria-label={t("home.navigation")} className="flex items-center gap-2">
-            <Link className="navigation rounded-md px-3 py-2 text-zinc-600 transition hover:bg-zinc-100 hover:text-black" to="/login">
+          <nav aria-label={t("home.navigation")} className="order-3 flex w-full items-center gap-2 border-t border-gray-100 pt-2 sm:order-none sm:w-auto sm:border-0 sm:pt-0">
+            <Link className="navigation flex min-h-10 flex-1 items-center justify-center rounded-md px-3 py-2 text-gray-700 transition hover:bg-gray-100 hover:text-black sm:flex-none" to="/login">
               {t("home.login")}
             </Link>
-            <Link className="navigation rounded-md bg-red px-3 py-2 text-white transition hover:brightness-90" to="/register">
+            <Link className="navigation flex min-h-10 flex-1 items-center justify-center rounded-md bg-black px-3 py-2 text-white transition hover:bg-gray-800 sm:flex-none" to="/register">
               {t("home.register")}
             </Link>
           </nav>

@@ -22,6 +22,12 @@ export const adminNavigation: SidebarMenuItem[] = [
         path: "/admin",
     },
     {
+        id: "mainTestEvaluations",
+        label: "Evaluation review",
+        icon: "solar:clipboard-list-linear",
+        path: "/admin/main-test-evaluations",
+    },
+    {
         id: "configs",
         label: "Configs",
         icon: "solar:home-2-linear",
@@ -36,9 +42,19 @@ export const adminNavigation: SidebarMenuItem[] = [
 
 export function dashboardPathForRole(role: string): string | null {
     if (role === "ADMIN") return "/admin";
+    if (role === "JURY") return "/jury/evaluations";
     if (role === "CANDIDAT") return "/candidat/profile";
     return null;
 }
+
+export const juryNavigation: SidebarMenuItem[] = [
+    {
+        id: "evaluations",
+        label: "MAIN_TEST reviews",
+        icon: "solar:clipboard-list-linear",
+        path: "/jury/evaluations",
+    },
+];
 
 export const candidatNavigation: SidebarMenuItem[] = [
     {

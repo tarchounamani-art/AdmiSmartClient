@@ -1,6 +1,6 @@
 
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { authService } from "../../services/authService";
@@ -37,17 +37,20 @@ export function SignupForm() {
   const registerFun = async (data: RegisterData) => {
     try {
       await authService.register(data);
-      toast.success("Registration successful! Redirecting...");
-      setTimeout(() => navigate("/login"), 3000);
+      toast.success(t("register.success"));
       reset();
-    } catch (error: any) {
-      toast.error(error.message || "Registration failed");
+      navigate("/login", { replace: true });
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : t("register.failed"));
     }
   };
 
   return (
-    <section className="h-full flex flex-col gap-6 px-8 py-10 lg:w-full ">
-      <h1 className="heading-2 text-center text-black">{t("register.title")}</h1>
+    <section className="flex min-w-0 flex-col gap-6">
+      <header>
+        <p className="eyebrow text-red">{t("auth.eyebrow")}</p>
+        <h1 className="mt-2 font-heading text-2xl font-semibold text-black sm:text-3xl">{t("register.title")}</h1>
+      </header>
 
       <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit(registerFun)}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -104,7 +107,7 @@ export function SignupForm() {
                 required: t("validation.password_required"),
                 minLength: {
                   value: 6,
-                  message: t("validation.password_lenght_required")
+                  message: t("validation.password_length_required")
                 }
               })}
             />
@@ -129,33 +132,11 @@ export function SignupForm() {
           />
         </div>
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-md bg-black text-white hover:bg-gray-800">
           {isSubmitting && <span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
           {buttonText}
         </Button>
       </form>
     </section>
-  );
-}
-
-
-
-export default function Signup() {
-  return (
-    <div className="flex min-h-full items-center justify-center bg-zinc-100 px-4 py-8 sm:px-6">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-lg bg-white shadow-md lg:grid-cols-2">
-        <SignupForm />
-
-        <aside className="flex flex-col items-center justify-center gap-8 bg-red px-8 py-12 text-center text-white sm:px-12">
-          <div>
-            <h2 className="heading-2 text-white">Welcome back</h2>
-            <p className="body-highlight mt-4 text-white">Already have an account? Sign in to continue.</p>
-          </div>
-          <Link className="cta rounded-md border border-white px-5 py-3 text-white transition hover:bg-white hover:text-red" to="/login">
-            Sign in
-          </Link>
-        </aside>
-      </div>
-    </div>
   );
 }

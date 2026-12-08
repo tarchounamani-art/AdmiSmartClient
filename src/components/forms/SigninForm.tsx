@@ -1,7 +1,7 @@
 
 import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { authService } from "../../services/authService";
@@ -31,6 +31,7 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpStep, setOtpStep] = useState(1);
+  const [isOtpWorking, setIsOtpWorking] = useState(false);
   const {
     register,
     handleSubmit,
@@ -54,23 +55,39 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
   };
 
   const sendOtp = async () => {
+    const email = otpEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error(email ? t("validation.valid_email_required") : t("validation.email_required"));
+      return;
+    }
     if (!consent) {
-      toast.error("You must accept terms and privacy policy");
+      toast.error(t("auth.consentRequired"));
       return;
     }
 
+    setIsOtpWorking(true);
     try {
-      await authService.requestOtp({ email: otpEmail });
+      await authService.requestOtp({ email });
+      setOtpEmail(email);
+      setOtpCode("");
       toast.success(t("otp.sent"));
       setOtpStep(2);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("login.failed"));
+    } finally {
+      setIsOtpWorking(false);
     }
   };
 
   const verifyOtp = async () => {
+    if (!otpCode.trim()) {
+      toast.error(t("otp.invalid"));
+      return;
+    }
+
+    setIsOtpWorking(true);
     try {
-      const response = await authService.verifyOtp({ email: otpEmail, otp: otpCode });
+      const response = await authService.verifyOtp({ email: otpEmail.trim(), otp: otpCode.trim() });
       const user = normalizeAuthUser(response.data.user);
       if (!user) throw new Error(t("login.failed"));
 
@@ -80,28 +97,34 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
       reset();
     } catch {
       toast.error(t("otp.invalid"));
+    } finally {
+      setIsOtpWorking(false);
     }
   };
 
   const loginWithProvider = (provider: "google" | "microsoft") => {
     if (!consent) {
-      toast.error("You must accept terms and privacy policy");
+      toast.error(t("auth.consentRequired"));
       return;
     }
     window.location.href = `http://localhost:3000/AdmiSmart/auth/sso/${provider}`;
   };
 
   return (
-    <section className="flex h-full flex-col items-center gap-6 px-8 py-10 lg:w-full">
-      <h1 className="heading-2 text-center text-black">{t("login.title")}</h1>
+    <section className="flex min-w-0 flex-col gap-6">
+      <header>
+        <p className="eyebrow text-red">{t("auth.eyebrow")}</p>
+        <h1 className="mt-2 font-heading text-2xl font-semibold text-black sm:text-3xl">{t("login.title")}</h1>
+      </header>
 
-      <div className="flex items-center justify-center gap-4">
-        <button type="button" title={t("sso.loginWithGoogle")} onClick={() => loginWithProvider("google")}>
-          <img className="size-12" src={googleIcon} alt={t("sso.loginWithGoogle")} />
+      <div className="flex items-center gap-3">
+        <button type="button" aria-label={t("sso.loginWithGoogle")} title={t("sso.loginWithGoogle")} onClick={() => loginWithProvider("google")} className="inline-flex size-11 items-center justify-center rounded-md border border-gray-200 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red">
+          <img className="size-5" src={googleIcon} alt="" />
         </button>
-        <button type="button" title={t("sso.loginWithMicrosoft")} onClick={() => loginWithProvider("microsoft")}>
-          <img className="size-12" src={microsoftIcon} alt={t("sso.loginWithMicrosoft")} />
+        <button type="button" aria-label={t("sso.loginWithMicrosoft")} title={t("sso.loginWithMicrosoft")} onClick={() => loginWithProvider("microsoft")} className="inline-flex size-11 items-center justify-center rounded-md border border-gray-200 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red">
+          <img className="size-5" src={microsoftIcon} alt="" />
         </button>
+        <span className="text-sm text-gray-500">{t("login.or")}</span>
       </div>
 
       <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit(login)}>
@@ -124,15 +147,18 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
           error={errors.password?.message}
           {...register("password", { required: t("validation.password_required") })}
         />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-md bg-black text-white hover:bg-gray-800">
           {isSubmitting ? t("login.loading") : t("login.button")}
         </Button>
       </form>
 
-      <div className="w-full border-t border-grey pt-5">
-        <p className="body mb-4 text-center text-black">{t("otp.login_with_email")}</p>
+      <section aria-labelledby="otp-heading" className="w-full border-t border-gray-200 pt-5">
+        <div className="mb-4">
+          <h2 id="otp-heading" className="text-sm font-semibold text-black">{t("otp.login_with_email")}</h2>
+          {otpStep === 2 && <p className="mt-1 text-xs text-gray-500">{otpEmail}</p>}
+        </div>
         {otpStep === 1 ? (
-          <div className="flex items-end gap-3">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <FormField
               id="otp-email"
               label={t("login.email")}
@@ -141,33 +167,60 @@ export default function SigninForm({ consent, onConsentChange }: SigninFormProps
               value={otpEmail}
               onChange={(event) => setOtpEmail(event.target.value)}
             />
-            <Button type="button" onClick={sendOtp}>{t("otp.send")}</Button>
+            <Button type="button" onClick={sendOtp} disabled={isOtpWorking} className="h-11 w-full rounded-md sm:w-auto">
+              {isOtpWorking ? t("otp.sending") : t("otp.send")}
+            </Button>
           </div>
         ) : (
-          <div className="flex items-end gap-3">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <FormField
               id="otp-code"
               label={t("otp.enter")}
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
+              autoFocus
+              maxLength={8}
               value={otpCode}
               onChange={(event) => setOtpCode(event.target.value)}
             />
-            <Button type="button" onClick={verifyOtp}>{t("otp.verify")}</Button>
+            <Button type="button" onClick={verifyOtp} disabled={isOtpWorking} className="h-11 w-full rounded-md sm:w-auto">
+              {isOtpWorking ? t("otp.verifying") : t("otp.verify")}
+            </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <button
+                type="button"
+                className="text-sm font-medium text-gray-600 underline-offset-4 hover:text-black hover:underline"
+                onClick={() => {
+                  setOtpStep(1);
+                  setOtpCode("");
+                }}
+              >
+                {t("otp.changeEmail")}
+              </button>
+              <button
+                type="button"
+                className="text-sm font-medium text-red underline-offset-4 hover:underline disabled:opacity-50"
+                onClick={sendOtp}
+                disabled={isOtpWorking}
+              >
+                {t("otp.resend")}
+              </button>
+            </div>
           </div>
         )}
-      </div>
+      </section>
 
-      <label className="caption flex items-start gap-2 text-grey">
+      <label className="flex items-start gap-2 text-xs leading-5 text-gray-600">
         <input
           type="checkbox"
+          className="mt-1 size-4 shrink-0 accent-red"
           checked={consent}
           onChange={(event) => onConsentChange(event.target.checked)}
         />
-        <span>
-          I agree to the <a className="text-red underline" href="/terms">Terms of Service</a> and{" "}
-          <a className="text-red underline" href="/privacy">Privacy Policy</a>
+        <span className="min-w-0">
+          {t("auth.consentPrefix")} <Link className="text-red underline underline-offset-2" to="/terms">{t("auth.terms")}</Link> {t("auth.and")} {" "}
+          <Link className="text-red underline underline-offset-2" to="/privacy">{t("auth.privacy")}</Link>
         </span>
       </label>
     </section>

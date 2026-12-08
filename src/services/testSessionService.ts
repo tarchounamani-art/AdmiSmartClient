@@ -8,6 +8,8 @@ import type {
   SubmitTestResult,
   StartTestPayload,
   MainTestSessionQuestionsResult,
+  MainTestEvaluationResult,
+  MainTestJuryEvaluationRequest,
   ProgramSummary,
   CandidateProfile,
 } from "../entities/Session";
@@ -79,6 +81,60 @@ class TestSessionService {
     }
   }
 
+  async getMainTestEvaluation(sessionId: number): Promise<MainTestEvaluationResult> {
+    try {
+      const response = await axios.get<MainTestEvaluationResult>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/evaluation`,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to load the MAIN_TEST evaluation"));
+    }
+  }
+
+  async evaluateMainTestSession(sessionId: number): Promise<MainTestEvaluationResult> {
+    try {
+      const response = await axios.post<MainTestEvaluationResult>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/evaluate`,
+        {},
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to evaluate the MAIN_TEST session"));
+    }
+  }
+
+  async retryMainTestEvaluation(sessionId: number): Promise<MainTestEvaluationResult> {
+    try {
+      const response = await axios.post<MainTestEvaluationResult>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/evaluation/retry`,
+        {},
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to retry the MAIN_TEST evaluation"));
+    }
+  }
+
+  async submitMainTestJuryEvaluation(
+    sessionId: number,
+    request: MainTestJuryEvaluationRequest,
+  ): Promise<MainTestEvaluationResult> {
+    try {
+      const response = await axios.post<MainTestEvaluationResult>(
+        `${API_BASE_URL}/main-test/sessions/${sessionId}/evaluation/jury`,
+        request,
+        { withCredentials: true },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(this.getErrorMessage(error, "Failed to save the jury evaluation"));
+    }
+  }
+
   async getPrograms(): Promise<ProgramSummary[]> {
     try {
       const response = await axios.get<ProgramSummary[]>(
@@ -105,10 +161,12 @@ class TestSessionService {
 
   async retryMainTestTranscription(sessionId: number, sessionQuestionId: number): Promise<{
     transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+    failureReason?: string;
   }> {
     try {
       const response = await axios.post<{
         transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+        failureReason?: string;
       }>(
         `${API_BASE_URL}/main-test/sessions/${sessionId}/questions/${sessionQuestionId}/transcription/retry`,
         {},
@@ -126,14 +184,20 @@ class TestSessionService {
     recording: Blob,
     mediaType: "AUDIO" | "VIDEO",
     mediaDuration: number,
-  ): Promise<{ transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" }> {
+  ): Promise<{
+    transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+    failureReason?: string;
+  }> {
     const formData = new FormData();
     formData.append("file", recording, "response.webm");
     formData.append("mediaType", mediaType);
     formData.append("mediaDuration", String(mediaDuration));
 
     try {
-      const response = await axios.post<{ transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" }>(
+      const response = await axios.post<{
+        transcriptionStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+        failureReason?: string;
+      }>(
         `${API_BASE_URL}/main-test/sessions/${sessionId}/questions/${sessionQuestionId}/media`,
         formData,
         { withCredentials: true },

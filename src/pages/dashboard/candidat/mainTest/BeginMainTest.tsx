@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Button } from "@/components/reusable/ui/Button";
@@ -98,23 +98,35 @@ export default function BeginMainTest() {
 
   return (
     <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <header className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase text-red-700">Main assessment</p>
+      <Link
+        to="/candidat/main-test-history"
+        className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-gray-600 transition-colors hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Back to main assessment
+      </Link>
+
+      <header className="border-b border-gray-200 pb-5">
+        <p className="text-xs font-semibold uppercase text-red-700">Main assessment</p>
         <h1 className="mt-1 font-heading text-2xl font-semibold text-gray-950 sm:text-3xl">
           {activeSession ? "Continue your assessment" : "Start your assessment"}
         </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-600">
-            Answer the written questions first, then check your recording devices before the spoken response section.
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-600">
+          Answer the written questions first, then check your recording devices before the spoken response section.
+        </p>
+      </header>
+
+      <section aria-label="Main assessment preparation" className="overflow-hidden rounded-lg bg-gray-950 text-white">
+        <div className="border-l-4 border-red-600 px-5 py-6 sm:px-7 sm:py-7">
+          <p className="text-xs font-semibold uppercase text-red-300">Before you begin</p>
+          <h2 className="mt-2 font-heading text-xl font-semibold sm:text-2xl">
+            {activeSession ? "Your assessment is ready to continue" : "Prepare your assessment session"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-300">
+            Use a stable internet connection and confirm that your camera and microphone are available.
           </p>
         </div>
-        <Link
-          to="/candidat/main-test-history"
-          className="inline-flex min-h-10 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-900 hover:bg-gray-50"
-        >
-          Assessment history
-        </Link>
-      </header>
+      </section>
 
       {loadError ? (
         <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
@@ -139,7 +151,12 @@ export default function BeginMainTest() {
                 if (value) setProgramId(value);
               }} disabled={programs.length === 0}>
                 <SelectTrigger id="main-test-program" className="h-11 w-full bg-white">
-                  <SelectValue placeholder="Select a program" />
+                  <SelectValue placeholder="Select a program">
+                    {(value: string | null) => {
+                      if (!value) return "Select a program";
+                      return programs.find((program) => String(program.id) === value)?.name ?? "Select a program";
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {programs.map((program) => (
@@ -155,7 +172,9 @@ export default function BeginMainTest() {
                 if (value === "EN" || value === "FR") setLanguage(value);
               }}>
                 <SelectTrigger id="main-test-language" className="h-11 w-full bg-white">
-                  <SelectValue />
+                  <SelectValue>
+                    {(value: string | null) => value === "FR" ? "Français" : value === "EN" ? "English" : "Select a language"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="EN">English</SelectItem>

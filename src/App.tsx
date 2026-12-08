@@ -24,6 +24,8 @@ import MainTestDeviceCheck from "./pages/dashboard/candidat/mainTest/MainTestDev
 import BeginMainTest from "./pages/dashboard/candidat/mainTest/BeginMainTest";
 import MainTestSession from "./pages/dashboard/candidat/mainTest/MainTestSession";
 import MainTestHistory from "./pages/dashboard/candidat/mainTest/MainTestHistory";
+import MainTestEvaluationDetail from "./pages/dashboard/shared/MainTestEvaluationDetail";
+import MainTestEvaluationLookup from "./pages/dashboard/shared/MainTestEvaluationLookup";
 
 
 function App() {
@@ -33,6 +35,7 @@ function App() {
         <Route path="/" element={<Main />}>
           <Route index element={<LandingPage />} />
           <Route path="login" element={<Login />} />
+          <Route path="register" element={<Login />} />
         </Route>
         <Route path="/unauthorized" element={<Unauthorized />} />
         {/* Admin routes */}
@@ -44,6 +47,8 @@ function App() {
             <Route path="configs/main" element={<ConfigMainTest />} />
             <Route path="configs/main/add" element={<CreateMainConfig />} />
             <Route path="configs/programs" element={<ProgramManager />} />
+            <Route path="main-test-evaluations" element={<MainTestEvaluationLookup />} />
+            <Route path="main-test-evaluations/:sessionId" element={<MainTestEvaluationDetail />} />
           </Route>
         </Route>
         {/* Candidat routes */}
@@ -60,6 +65,14 @@ function App() {
             <Route path="main-test-session/:sessionId" element={<MainTestSession />} />
             <Route path="main-test-history" element={<MainTestHistory />} />
             <Route path="main-test-history/:sessionId" element={<MainTestHistory />} />
+            <Route path="main-test-evaluation/:sessionId" element={<MainTestEvaluationDetail />} />
+          </Route>
+        </Route>
+        <Route path="/jury" element={<PrivateRoute allowedRoles={["JURY"]} />}>
+          <Route element={<Dashboard role="JURY" />}>
+            <Route index element={<Navigate to="evaluations" replace />} />
+            <Route path="evaluations" element={<MainTestEvaluationLookup />} />
+            <Route path="evaluations/:sessionId" element={<MainTestEvaluationDetail />} />
           </Route>
         </Route>
 

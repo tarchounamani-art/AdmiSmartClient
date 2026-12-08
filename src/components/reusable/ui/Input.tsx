@@ -27,11 +27,11 @@ export function Input({
     <div
       className={cn(
         // Layout
-        "w-full flex flex-col gap-1",
+        "flex w-full flex-col gap-1.5",
 
         // Appearance
-        "bg-white border rounded-3xl px-4 py-3",
-        isInvalid ? "border-red" : "border-grey",
+        "rounded-md border bg-white px-3 py-2",
+        isInvalid ? "border-red" : "border-gray-300",
 
         // Interaction
         "transition-all duration-200",
@@ -42,7 +42,7 @@ export function Input({
     >
       <label
         htmlFor={inputId}
-        className={cn("caption", isInvalid ? "text-red" : "text-grey")}
+        className={cn("text-xs font-medium", isInvalid ? "text-red" : "text-gray-600")}
       >
         {label}
       </label>
@@ -57,7 +57,7 @@ export function Input({
           "w-full bg-transparent outline-none",
 
           // Typography
-          "eyebrow text-black placeholder:text-grey",
+          "font-sans text-sm font-normal leading-5 tracking-normal text-gray-950 placeholder:text-gray-400",
 
           // Disabled
           "disabled:cursor-not-allowed disabled:opacity-50",

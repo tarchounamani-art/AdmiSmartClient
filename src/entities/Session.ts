@@ -141,6 +141,66 @@ export interface MainTestSessionQuestionsResult {
   questions: MainTestSessionQuestion[];
 }
 
+export type MainTestEvaluationStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "PARTIAL" | "FAILED";
+
+export interface MainTestCriterionEvaluation {
+  criterionId: number;
+  criterionName: string;
+  score: number | null;
+  weight: number;
+  status: string;
+  feedback: string | null;
+  evidence?: string[];
+}
+
+export interface MainTestEvaluationQuestionResult {
+  sessionQuestionId: number;
+  candidateAnswerId: number | null;
+  questionType: MainTestQuestionType;
+  score: number | null;
+  questionWeight?: number | null;
+  feedback: string | null;
+  evidence: string[];
+  criterionEvaluations: MainTestCriterionEvaluation[];
+  strengths?: string[];
+  improvements?: string[];
+  evaluationStatus: MainTestEvaluationStatus;
+  questionOrder: number | null;
+  questionStatement: string | null;
+  candidateAnswer: string | null;
+  referenceAnswer: string | null;
+  transcription: string | null;
+  mediaType: MainTestRecordingMode | null;
+  mediaDuration: number | null;
+}
+
+export interface MainTestDimensionScore {
+  dimensionId: number;
+  dimensionName: string;
+  score: number | null;
+  weight: number;
+  criterionScores: MainTestCriterionEvaluation[];
+}
+
+export interface MainTestEvaluationResult {
+  sessionId: number;
+  evaluationStatus: MainTestEvaluationStatus;
+  evaluatedAt: string | null;
+  globalScore: number | null;
+  questionResults: MainTestEvaluationQuestionResult[];
+  criterionScores: MainTestCriterionEvaluation[];
+  dimensionScores: MainTestDimensionScore[];
+  strengths: string[];
+  improvements: string[];
+  juryStatus: string;
+  juryScore: number | null;
+  juryComment: string | null;
+}
+
+export type MainTestJuryEvaluationRequest =
+  | { action: "VALIDATE"; comment?: string }
+  | { action: "EVALUATE"; score: number; comment?: string };
+
 export interface ProgramSummary {
   id: number;
   name: string;

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { useContext } from "react";
@@ -24,10 +24,11 @@ function parseJwt(token: string): JwtPayload {
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
   const { setUser } = useContext(AuthContext);
   const [consent, setConsent] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(true);
+  const isRegistering = location.pathname === "/register";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -61,10 +62,10 @@ export default function Login() {
 
 
   return (
-    <div className="bg-[#f0f0f0] w-full h-screen py-8 flex items-center justify-center ">
+    <div className="flex min-h-[calc(100svh-4rem)] w-full items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 lg:py-12">
       <AuthCard
         isRegistering={isRegistering}
-        onToggleAuthMode={() => setIsRegistering((previous) => !previous)}
+        onToggleAuthMode={() => navigate(isRegistering ? "/login" : "/register")}
         consent={consent}
         onConsentChange={setConsent}
       />

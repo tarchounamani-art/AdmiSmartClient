@@ -18,11 +18,24 @@
     "stepThreeDetail": "Évaluez les réponses à l'aide d'un barème cohérent.",
     "workflowFooter": "Un parcours structuré, des critères aux résultats."
   },
+  "auth": {
+    "eyebrow": "ESPACE ADMISSIONS",
+    "loginTitle": "Un espace unique pour chaque décision de candidature.",
+    "registerTitle": "Structurez votre processus d'admission.",
+    "description": "Configurez les évaluations, accompagnez les candidats et consultez les résultats avec des accès sécurisés.",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "needAccount": "Nouveau sur AdmiSmart ?",
+    "consentPrefix": "J'accepte les",
+    "terms": "conditions d'utilisation",
+    "and": "et la",
+    "privacy": "politique de confidentialité",
+    "consentRequired": "Veuillez accepter les conditions et la politique de confidentialité pour continuer."
+  },
   "login": {
-    "title": "se connecter",
+    "title": "Se connecter",
     "email": "Email",
     "password": "mot de passe",
-    "button": "Courier",
+    "button": "Se connecter",
     "loading": "Connexion...",
     "failed": "Échec de la connexion",
     "success": "Connexion réussie ! Redirection..." ,
@@ -31,10 +44,15 @@
 
   "register": {
     "title": "Créer un compte",
+    "registering": "Création du compte...",
+    "success": "Votre compte a été créé. Vous pouvez vous connecter.",
+    "failed": "Échec de l'inscription. Veuillez réessayer.",
     "first_name": "Prénom",
     "last_name": "Nom de famille",
-    "password.show" : "Montre",
-    "password.hide" : "Cache",
+    "password": {
+      "show": "Afficher",
+      "hide": "Masquer"
+    },
     "phone": "Téléphone (optionnel)",
     "redirect_button_to_login": "Vous avez déjà un compte? Se connecter" ,
     "registering" : "Registering..."
@@ -55,6 +73,9 @@
   "resend": "Renvoyer le code OTP",
   "sent": "Le code OTP a été envoyé à votre email.",
   "verify": "Vérifier le code OTP",
+  "sending": "Envoi...",
+  "verifying": "Vérification...",
+  "changeEmail": "Utiliser un autre email",
   "invalid": "Code OTP invalide ou expiré.",
   "success": "Connexion réussie avec OTP !"
 },

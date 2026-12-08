@@ -92,6 +92,7 @@ export default function MainTestHistory() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryingQuestionIds, setRetryingQuestionIds] = useState<number[]>([]);
+  const [transcriptionFailures, setTranscriptionFailures] = useState<Record<number, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -133,11 +134,12 @@ export default function MainTestHistory() {
   const mainSessions = sessions
     .filter((session) => session.testCategory === "MAIN_TEST")
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const hasPendingTranscription = questions.some((question) =>
+    question.transcriptionStatus === "PENDING" || question.transcriptionStatus === "PROCESSING"
+  );
+
   useEffect(() => {
-    if (!sessionId || numericSessionId < 1) return;
-    if (!questions.some((question) =>
-      question.transcriptionStatus === "PENDING" || question.transcriptionStatus === "PROCESSING"
-    )) return;
+    if (!sessionId || numericSessionId < 1 || !hasPendingTranscription) return;
 
     const intervalId = window.setInterval(() => {
       void testSessionService.getMainTestSessionQuestions(numericSessionId)
@@ -145,10 +147,11 @@ export default function MainTestHistory() {
         .catch(() => undefined);
     }, 3000);
     return () => window.clearInterval(intervalId);
-  }, [numericSessionId, questions, sessionId]);
+  }, [hasPendingTranscription, numericSessionId, sessionId]);
 
   const retryTranscription = async (sessionQuestionId: number) => {
     if (!sessionId) return;
+    setTranscriptionFailures((current) => ({ ...current, [sessionQuestionId]: "" }));
     setRetryingQuestionIds((current) => [...new Set([...current, sessionQuestionId])]);
     setQuestions((current) => current.map((question) =>
       question.sessionQuestionId === sessionQuestionId
@@ -156,12 +159,22 @@ export default function MainTestHistory() {
         : question,
     ));
     try {
-      await testSessionService.retryMainTestTranscription(numericSessionId, sessionQuestionId);
+      const retryResult = await testSessionService.retryMainTestTranscription(numericSessionId, sessionQuestionId);
       const result = await testSessionService.getMainTestSessionQuestions(numericSessionId);
       setQuestions(result.questions);
-      toast.success("Transcription updated.");
+      if (retryResult.transcriptionStatus === "COMPLETED") {
+        toast.success("Transcription updated.");
+      } else if (retryResult.transcriptionStatus === "FAILED") {
+        const failureReason = retryResult.failureReason ?? "Transcription retry failed. Please try again.";
+        setTranscriptionFailures((current) => ({ ...current, [sessionQuestionId]: failureReason }));
+        toast.error(failureReason);
+      } else {
+        toast.info("Transcription retry started.");
+      }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Unable to retry transcription.");
+      const failureReason = error instanceof Error ? error.message : "Unable to retry transcription.";
+      setTranscriptionFailures((current) => ({ ...current, [sessionQuestionId]: failureReason }));
+      toast.error(failureReason);
       try {
         const result = await testSessionService.getMainTestSessionQuestions(numericSessionId);
         setQuestions(result.questions);
@@ -211,7 +224,17 @@ export default function MainTestHistory() {
               Assessment details
             </h1>
           </div>
-          <SessionStatusBadge status={selectedSession.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <SessionStatusBadge status={selectedSession.status} />
+            {selectedSession.status === "COMPLETED" && (
+              <Link
+                to={`/candidat/main-test-evaluation/${selectedSession.id}`}
+                className="inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-gray-950 px-3 text-sm font-medium text-white hover:bg-gray-800"
+              >
+                View evaluation <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
+          </div>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -347,6 +370,11 @@ export default function MainTestHistory() {
                           ? "Retrying transcription..."
                           : "Retry transcription"}
                       </Button>
+                      {transcriptionFailures[question.sessionQuestionId] && (
+                        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm leading-6 text-red-800">
+                          {transcriptionFailures[question.sessionQuestionId]}
+                        </p>
+                      )}
                     </>
                   ) : (
                     <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
@@ -368,17 +396,68 @@ export default function MainTestHistory() {
     );
   }
 
+  const activeSession = mainSessions.find((session) =>
+    session.status === "IN_PROGRESS" && !session.completed
+  );
+  const completedSessions = mainSessions.filter((session) => session.completed);
+
   return (
     <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <header className="border-b border-gray-200 pb-5">
         <p className="text-xs font-semibold uppercase text-red-700">Assessments</p>
         <h1 className="mt-1 font-heading text-2xl font-semibold text-gray-950 sm:text-3xl">
-          Main assessment history
+          Main assessment
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-gray-600">
-          Review submitted sessions, written answers, recordings, and transcripts.
+          Start or continue an assessment, then review your sessions, written answers, recordings, and transcripts.
         </p>
       </header>
+
+      <section aria-label="Start or continue an assessment" className="overflow-hidden rounded-lg bg-gray-950 text-white">
+        <div className="grid gap-6 border-l-4 border-red-600 px-5 py-6 sm:px-7 sm:py-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase text-red-300">Next step</p>
+            <h2 className="mt-2 font-heading text-xl font-semibold sm:text-2xl">
+              {activeSession ? "Continue your main assessment" : "Ready for your main assessment?"}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-300">
+              {activeSession
+                ? `Resume session #${activeSession.id} and complete your remaining responses.`
+                : "Choose a program and language, then check your recording devices."}
+            </p>
+          </div>
+          <Link
+            to={activeSession
+              ? `/candidat/main-test-session/${activeSession.id}`
+              : "/candidat/begin-main-test"}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-red-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 sm:w-auto"
+          >
+            {activeSession ? "Continue assessment" : "Begin assessment"}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      <section aria-label="Main assessment statistics" className="grid gap-3 sm:grid-cols-3">
+        <Card className="rounded-lg border border-gray-200 shadow-none">
+          <CardContent className="pt-5">
+            <p className="text-xs font-semibold uppercase text-gray-500">Total sessions</p>
+            <p className="mt-2 font-heading text-2xl font-semibold text-gray-950">{mainSessions.length}</p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-lg border border-gray-200 shadow-none">
+          <CardContent className="pt-5">
+            <p className="text-xs font-semibold uppercase text-gray-500">Submitted</p>
+            <p className="mt-2 font-heading text-2xl font-semibold text-emerald-700">{completedSessions.length}</p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-lg border border-gray-200 shadow-none">
+          <CardContent className="pt-5">
+            <p className="text-xs font-semibold uppercase text-gray-500">In progress</p>
+            <p className="mt-2 font-heading text-2xl font-semibold text-amber-700">{activeSession ? 1 : 0}</p>
+          </CardContent>
+        </Card>
+      </section>
 
       <section aria-labelledby="main-session-history-title" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -440,7 +519,15 @@ export default function MainTestHistory() {
                     <time dateTime={session.createdAt}>{formatDate(session.createdAt)}</time>
                   </div>
                 </CardContent>
-                <CardFooter className="justify-end border-gray-100 bg-white">
+                <CardFooter className="flex-wrap justify-end gap-2 border-gray-100 bg-white">
+                  {session.status === "COMPLETED" && (
+                    <Link
+                      to={`/candidat/main-test-evaluation/${session.id}`}
+                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-gray-950 px-3 text-sm font-medium text-white hover:bg-gray-800"
+                    >
+                      View evaluation <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  )}
                   {session.status === "IN_PROGRESS" && !session.completed ? (
                     <Link
                       to={`/candidat/main-test-session/${session.id}`}

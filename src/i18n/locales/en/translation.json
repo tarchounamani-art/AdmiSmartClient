@@ -18,6 +18,19 @@
     "stepThreeDetail": "Use a consistent rubric to evaluate responses.",
     "workflowFooter": "A structured path from criteria to candidate results."
   },
+  "auth": {
+    "eyebrow": "ADMISSIONS WORKSPACE",
+    "loginTitle": "One workspace for every candidate decision.",
+    "registerTitle": "Build a more consistent admissions process.",
+    "description": "Configure assessments, support candidates, and review results with clear roles and secure access.",
+    "haveAccount": "Already have an account?",
+    "needAccount": "New to AdmiSmart?",
+    "consentPrefix": "I agree to the",
+    "terms": "Terms of Service",
+    "and": "and",
+    "privacy": "Privacy Policy",
+    "consentRequired": "Please accept the terms and privacy policy to continue."
+  },
   "login": {
      "title": "Log in",
     "email": "Email",
@@ -39,14 +52,24 @@
   "resend": "Resend OTP code",
   "sent": "OTP code has been sent to your email.",
   "verify": "Verify OTP code",
+  "sending": "Sending...",
+  "verifying": "Verifying...",
+  "changeEmail": "Use a different email",
   "invalid": "Invalid or expired OTP code.",
   "success": "Successfully logged in with OTP!"
 },
 
   "register": {
     "title": "Create an account",
+    "registering": "Creating account...",
+    "success": "Your account has been created. You can now sign in.",
+    "failed": "Registration failed. Please try again.",
     "first_name": "First Name",
     "last_name": "Last Name",
+    "password": {
+      "show": "Show",
+      "hide": "Hide"
+    },
     "password.show" : "Show",
     "password.hide" : "Hide",
     "phone": "Phone (optional)",
